@@ -1323,13 +1323,18 @@
     hbar(id, groups, ENT, (v, row) => `avg P${v} over ${row[2]} ${row[0].startsWith('Race') ? 'races' : 'sessions'}`,
          'No session results in this range');
   }
-  function vbars(id, labels, sets, unit, emptyMsg = 'No data in this range') {
+  // overlap: draw the sets on top of each other instead of side by side, for nested counts
+  // (wins ⊆ podiums) — the first set is drawn in front. Each season then gets one full-width bar.
+  function vbars(id, labels, sets, unit, emptyMsg = 'No data in this range', { overlap = false } = {}) {
     if (!labels.length) return empty(id, emptyMsg);
+    // Many thin bars: drop the separating border (it would cover the bar) and use the full width.
+    const thin = labels.length * (overlap ? 1 : sets.length) > 36;
     make(id, {
       type: 'bar',
       data: { labels, datasets: sets.map(s => ({ label: s.label, data: s.data, backgroundColor: s.color,
-               borderRadius: 4, borderSkipped: 'start', maxBarThickness: 26,
-               borderColor: T.surface, borderWidth: { left: 1, right: 1 } })) },
+               borderRadius: thin ? 2 : 4, borderSkipped: 'start', maxBarThickness: 26, grouped: !overlap,
+               barPercentage: thin ? 0.92 : 0.9, categoryPercentage: thin ? 0.92 : 0.8,
+               borderColor: T.surface, borderWidth: thin ? 0 : { left: 1, right: 1 } })) },
       options: (() => {
         const o = baseOpts({ interaction: { mode: 'index', intersect: false } });
         o.plugins.legend.display = sets.length > 1;
@@ -1453,7 +1458,7 @@
       vbars('f-perseason', ys, [
         { label: 'Wins', data: ys.map(y => w.get(y) || 0), color: ENT },
         { label: 'Podiums', data: ys.map(y => p.get(y) || 0), color: T.muted },
-      ], '');
+      ], '', undefined, { overlap: true });
     }
     breakdownChart('f-breakdown', res);
     pitChart('f-pit', PIT.filter(p => p.driver === name && inRange(p.year)), single);
@@ -1565,7 +1570,7 @@
       vbars('f-perseason', ys, [
         { label: 'Wins', data: ys.map(y => w.get(y) || 0), color: ENT },
         { label: 'Podiums', data: ys.map(y => p.get(y) || 0), color: T.muted },
-      ], '');
+      ], '', undefined, { overlap: true });
     }
     breakdownChart('f-breakdown', res);
     pitChart('f-pit', PIT.filter(p => p.team === name && inRange(p.year)), single);
