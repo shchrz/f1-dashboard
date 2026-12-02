@@ -1,4 +1,6 @@
-"""Serve the dashboard at http://localhost:8765/ (optional - index.html also works opened directly).
+"""Serve the dashboard at http://localhost:8765/, with the database data/f1.db as /f1.db.
+
+The page needs a server: browsers won't let a page opened as a file fetch f1.db.
 
 Usage:  python dashboard/serve.py [port]
 """
@@ -8,14 +10,20 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+DB = HERE.parent / "data" / "f1.db"
 
 
 class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
-    """Static files with caching off, so a rebuilt data.js shows up on refresh."""
+    """Static files with caching off, so an updated f1.db shows up on refresh."""
 
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                       ".js": "application/javascript; charset=utf-8",
                       ".html": "text/html; charset=utf-8"}
+
+    def translate_path(self, path):
+        if path.split("?", 1)[0] == "/f1.db":
+            return str(DB)
+        return super().translate_path(path)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")

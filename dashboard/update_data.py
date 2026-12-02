@@ -1,4 +1,4 @@
-"""Add F1 results from 2023 onward to the CSVs in ../data.
+"""Add F1 results from 2023 onward to the database, data/f1.db.
 
 Sources (both free, no key needed):
   * Jolpica F1 API (https://github.com/jolpica/jolpica-f1, the successor to Ergast): race and sprint
@@ -9,17 +9,15 @@ Sources (both free, no key needed):
 Usage:  python dashboard/update_data.py          # fetch seasons that are new or still in progress
         python dashboard/update_data.py --full   # re-fetch every season from 2023
 
-The original CSVs run to the end of 2022. This script owns every season from 2023 on: it rewrites
-those years' rows in every CSV, in the same formats as the older rows. Finished seasons are fetched
-once and then skipped. data/season_status.csv records how many rounds each fetched season has and
+The original data runs to the end of 2022. This script owns every season from 2023 on: it rewrites
+those years' rows in every table, in the same formats as the older rows. Finished seasons are fetched
+once and then skipped. The season_status table records how many rounds each fetched season has and
 how many are done, so the dashboard knows when a season is still in progress. If OpenF1 can't be
 reached for a race weekend (it restricts access during live sessions), that weekend's existing
 OpenF1-based rows are kept.
 
 Standard library only - no packages to install.
 """
-import csv
-import io
 import json
 import sys
 import time
@@ -29,11 +27,11 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import f1db
+
 API = "https://api.jolpi.ca/ergast/f1"
 OPENF1 = "https://api.openf1.org/v1"
 FIRST_YEAR = 2023                      # first season not in the original CSVs
-DATA = Path(__file__).resolve().parent.parent / "data"
-STATUS_FILE = DATA / "season_status.csv"
 
 # ---------------------------------------------------------------- name mapping (API -> CSV style)
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -552,49 +550,29 @@ def fetch_season(year, known_names, known_nat, circuit_km):
     return out, len(schedule), len(results), partial
 
 
-# ---------------------------------------------------------------- CSV I/O
-def read_csv(path):
-    if not path.exists():
-        return []
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
-
-
-def write_csv(path, fields, rows):
-    """Write only if something changed; returns True when the file was rewritten."""
-    buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=fields, lineterminator="\r\n")   # the CSVs use CRLF
-    w.writeheader()
-    w.writerows(rows)
-    text = buf.getvalue()
-    if path.exists() and path.read_bytes().decode("utf-8") == text:
-        return False
-    path.write_text(text, encoding="utf-8", newline="")
-    return True
-
-
+# ---------------------------------------------------------------- database
 def year_of(row):
     return int(float(row["Year"]))
 
 
 def main():
     full = "--full" in sys.argv
-    status = {int(r["Year"]): r for r in read_csv(STATUS_FILE)}
+    conn = f1db.connect()
+    names = f1db.Names(conn)
+    status = {int(r["Year"]): r for r in f1db.read_rows(conn, "season_status.csv")}
     current = int(get("current")["RaceTable"]["season"])
 
-    # Reuse the CSVs' spelling and nationality for drivers already in them.
+    # Reuse the database's spelling and nationality for drivers already in it.
     known_names, known_nat = {}, {}
-    for r in read_csv(DATA / "driver_details.csv"):
-        if year_of(r) < FIRST_YEAR:
-            known_names.setdefault(name_key(r["Driver"]), r["Driver"])
-    for r in read_csv(DATA / "driver_standings.csv"):
+    for r in f1db.read_rows(conn, "driver_details.csv", range(1950, FIRST_YEAR)):
+        known_names.setdefault(name_key(r["Driver"]), r["Driver"])
+    for r in f1db.read_rows(conn, "driver_standings.csv"):
         known_names.setdefault(name_key(r["Driver"]), r["Driver"])
         known_nat.setdefault(name_key(r["Driver"]), r["Nationality"])
 
-    # A season needs fetching if it's new, unfinished, or its rows are missing from any CSV
-    # (e.g. a CSV added to FILES after the season was first fetched).
-    existing = {name: read_csv(DATA / name) for name in FILES}
-    have = {name: {year_of(r) for r in rows} for name, rows in existing.items()}
+    # A season needs fetching if it's new, unfinished, or its rows are missing from any table
+    # (e.g. a table added to FILES after the season was first fetched).
+    have = {name: {y for (y,) in conn.execute(*_years_sql(name))} for name in FILES}
     todo = [y for y in range(FIRST_YEAR, current + 1)
             if full or y not in status or status[y]["Completed"] != status[y]["Rounds"] or y == current
             or any(y not in have[name] and int(status[y]["Completed"]) > 0 for name in FILES
@@ -614,9 +592,9 @@ def main():
             f"{len(v)} {k[:-4]}" for k, v in rows.items() if v), flush=True)
 
     changed = []
-    for name, fields in FILES.items():
-        old = existing[name]
-        rows = [r for r in old if year_of(r) not in fetched]
+    for name in FILES:
+        old = f1db.read_rows(conn, name, fetched)
+        rows = []
         for year in sorted(fetched):
             new = fetched[year][name]
             if name in OPENF1_FILES and partial[year]:
@@ -634,13 +612,23 @@ def main():
                         if o and not r[col]:
                             r[col] = o[col]
             rows += new
-        rows.sort(key=year_of)        # stable: keeps race order within a year
-        if write_csv(DATA / name, fields, rows):
-            changed.append(name)
-    status_rows = [{k: str(v) for k, v in status[y].items()} for y in sorted(status)]
-    if write_csv(STATUS_FILE, ["Year", "Rounds", "Completed"], status_rows):
-        changed.append(STATUS_FILE.name)
+        if f1db.replace_years(conn, name, fetched, rows, names):
+            changed.append(f1db.TABLES[name][0])
+    status_rows = [{k: str(v) for k, v in status[y].items()} for y in fetched]
+    if f1db.replace_years(conn, "season_status.csv", fetched, status_rows, names):
+        changed.append("season_status")
+    if changed:
+        conn.commit()
+        f1db.tidy(conn)
+    conn.close()
     print("Updated: " + ", ".join(changed) if changed else "No changes.")
+
+
+def _years_sql(name):
+    table, cols = f1db.TABLES[name]
+    if any(k == "race" for _, _, k in cols):
+        return (f"SELECT DISTINCT r.year FROM {table} t JOIN race r ON r.id = t.race_id",)
+    return (f"SELECT DISTINCT year FROM {table}",)
 
 
 if __name__ == "__main__":

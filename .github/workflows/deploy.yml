@@ -1,4 +1,4 @@
-# Fetches new race results, rebuilds dashboard/data.js from the CSVs and publishes the dashboard
+# Fetches new race results into data/f1.db and publishes the dashboard with the database
 # to GitHub Pages. Runs on every push to main, after race weekends, and manually from the Actions tab.
 name: Deploy dashboard
 
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write    # commit the updated CSVs back to the repo
+  contents: write    # commit the updated database back to the repo
   pages: write
   id-token: write
 
@@ -48,13 +48,12 @@ jobs:
             git push
           fi
 
-      - name: Build data.js from the CSVs
-        run: python dashboard/build_data.py
-
       - name: Collect site files
+        # The page loads the database gzipped (about a third of the size) and unzips it in the browser.
         run: |
           mkdir -p _site
-          cp dashboard/index.html dashboard/data.js _site/
+          cp dashboard/index.html dashboard/db.js _site/
+          gzip -9 -n -c data/f1.db > _site/f1.db.gz
 
       - uses: actions/configure-pages@v5
 

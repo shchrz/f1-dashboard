@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="data.js"></script>
+<script src="db.js"></script>
 <script>
   // Theme before first paint: the visitor's saved choice, else the system setting.
   (function () {
@@ -371,16 +371,26 @@
 <main>
   <div class="range-title"><h2 id="range-title"></h2><span class="sub" id="range-sub"></span></div>
   <div id="view"></div>
-  <footer>Source: CSV files in <code>data/</code>; seasons from 2023 on come from the <a href="https://github.com/jolpica/jolpica-f1" class="link">Jolpica F1 API</a> and update automatically after each race weekend.
+  <footer>Source: the SQLite database <code>data/f1.db</code>; seasons from 2023 on come from the <a href="https://github.com/jolpica/jolpica-f1" class="link">Jolpica F1 API</a> and update automatically after each race weekend.
     Team names are grouped by chassis maker (engine suffix stripped, e.g. “McLaren Honda” → McLaren). Points systems changed over the decades, so compare points within similar eras.</footer>
 </main>
 
 <script>
-(() => {
-  if (!window.F1) {
+(async () => {
+  // The data comes from the SQLite database (db.js loads it). Show a note while it loads.
+  const loading = setTimeout(() => {
+    document.getElementById('view').innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:48px 0">Loading data…</p>';
+  }, 300);
+  let F1;
+  try {
+    F1 = await window.F1_READY;
+  } catch (err) {
+    console.error(err);
     document.querySelector('main').innerHTML =
-      '<p>data.js not found. Run <code>python dashboard/build_data.py</code> first.</p>';
+      '<p>Could not load the database (f1.db). ' + String(err.message || err).replace(/[<&]/g, '') + '</p>';
     return;
+  } finally {
+    clearTimeout(loading);
   }
 
   // ================= data =================
@@ -452,7 +462,7 @@
   for (const c of CS) c.teamN = teamOf(c.team);
   for (const p of PIT) { p.team = teamOf(p.car); p.driver = canon(p.driver); }
 
-  // Qualifying and practice. data.js stores names once (F1.names) and rows point into those lists.
+  // Qualifying and practice. The database stores names once (F1.names) and rows point into those lists.
   // Each row gets `gap`: % slower than the session's fastest lap (sessions with too few times are skipped).
   const NM = F1.names || { d: [], c: [], g: [] };
   const nmDriver = NM.d.map(canon), nmTeam = NM.c.map(teamOf);
