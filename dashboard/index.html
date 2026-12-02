@@ -755,7 +755,27 @@
     if (!window.Chart) { el.parentElement.innerHTML = '<div class="empty">Charts need an internet connection (Chart.js loads from a CDN).</div>'; return; }
     if (charts[id]) charts[id].destroy();
     if (entering) config.options = { ...config.options, animation: { duration: 750, easing: 'easeOutQuart' } };
+    seasonAxis(config);
     charts[id] = new Chart(el, config);
+  };
+  // Charts with seasons along the x axis: clicking a season (anywhere in its column, or its label)
+  // switches the range to that season.
+  const seasonAxis = config => {
+    const ls = config.data && config.data.labels, o = config.options;
+    if (!o || o.indexAxis === 'y' || !ls || ls.length < 2 || !ls.every(l => /^\d{4}$/.test(String(l)))) return;
+    const yearAt = (e, chart) => {
+      const x = chart.scales.x;
+      if (e.x < x.left - 4 || e.x > x.right + 4) return null;
+      const l = ls[Math.round(x.getValueForPixel(e.x))];
+      return l != null ? +l : null;
+    };
+    o.onClick = (e, els, chart) => {
+      const y = yearAt(e, chart); if (!y) return;
+      // deferred: the re-render destroys this chart, which must not happen mid-click
+      setTimeout(() => transition(() => { setRange(y, y); scrollTo({ top: 0, behavior: 'instant' }); }));
+    };
+    o.onHover = (e, els, chart) => { e.native.target.style.cursor = yearAt(e, chart) ? 'pointer' : 'default'; };
+    o.plugins.tooltip.callbacks = { ...o.plugins.tooltip.callbacks, footer: items => items.length ? `Click to show the ${items[0].label} season` : '' };
   };
   const empty = (id, msg) => { const el = $(id); if (el) el.parentElement.innerHTML = `<div class="empty">${msg}</div>`; };
   const baseOpts = (extra = {}) => ({
