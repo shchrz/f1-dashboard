@@ -1,20 +1,25 @@
-# Rebuilds dashboard/data.js from the CSVs and publishes the dashboard to GitHub Pages
-# on every push to main (or manually from the Actions tab).
+# Fetches new race results, rebuilds dashboard/data.js from the CSVs and publishes the dashboard
+# to GitHub Pages. Runs on every push to main, after race weekends, and manually from the Actions tab.
 name: Deploy dashboard
 
 on:
   push:
     branches: [main]
+  schedule:
+    # Results usually land in the API within hours of a race. Monday morning catches Sunday
+    # races (and Saturday-night ones like Las Vegas); Wednesday picks up post-race penalties.
+    - cron: "0 6 * * 1"
+    - cron: "0 6 * * 3"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write    # commit the updated CSVs back to the repo
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,6 +30,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Fetch new race results
+        # On a push, an API outage shouldn't block deploying the code change.
+        continue-on-error: ${{ github.event_name == 'push' }}
+        run: python dashboard/update_data.py
+
+      - name: Commit updated data
+        run: |
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new results."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update race results"
+            git push
+          fi
 
       - name: Build data.js from the CSVs
         run: python dashboard/build_data.py

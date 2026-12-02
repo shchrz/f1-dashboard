@@ -1617,3 +1617,95 @@ DQ,Michael Schumacher,GER,Ferrari,78.0,MSC,1997
 20,Nicholas Latifi,CAN,Williams Mercedes,2.0,LAT,2022
 21,Nyck De Vries,NED,Williams Mercedes,2.0,DEV,2022
 22,Nico Hulkenberg,GER,Aston Martin Aramco Mercedes,0.0,HUL,2022
+1,Max Verstappen,NED,Red Bull Racing Honda RBPT,575.0,VER,2023
+2,Sergio Perez,MEX,Red Bull Racing Honda RBPT,285.0,PER,2023
+3,Lewis Hamilton,GBR,Mercedes,234.0,HAM,2023
+4,Fernando Alonso,ESP,Aston Martin Aramco Mercedes,206.0,ALO,2023
+5,Charles Leclerc,MON,Ferrari,206.0,LEC,2023
+6,Lando Norris,GBR,McLaren Mercedes,205.0,NOR,2023
+7,Carlos Sainz,ESP,Ferrari,200.0,SAI,2023
+8,George Russell,GBR,Mercedes,175.0,RUS,2023
+9,Oscar Piastri,AUS,McLaren Mercedes,97.0,PIA,2023
+10,Lance Stroll,CAN,Aston Martin Aramco Mercedes,74.0,STR,2023
+11,Pierre Gasly,FRA,Alpine Renault,62.0,GAS,2023
+12,Esteban Ocon,FRA,Alpine Renault,58.0,OCO,2023
+13,Alexander Albon,THA,Williams Mercedes,27.0,ALB,2023
+14,Yuki Tsunoda,JPN,AlphaTauri Honda RBPT,17.0,TSU,2023
+15,Valtteri Bottas,FIN,Alfa Romeo Ferrari,10.0,BOT,2023
+16,Nico Hulkenberg,GER,Haas Ferrari,9.0,HUL,2023
+17,Daniel Ricciardo,AUS,AlphaTauri Honda RBPT,6.0,RIC,2023
+18,Guanyu Zhou,CHN,Alfa Romeo Ferrari,6.0,ZHO,2023
+19,Kevin Magnussen,DEN,Haas Ferrari,3.0,MAG,2023
+20,Liam Lawson,NZL,AlphaTauri Honda RBPT,2.0,LAW,2023
+21,Logan Sargeant,USA,Williams Mercedes,1.0,SAR,2023
+22,Nyck De Vries,NED,AlphaTauri Honda RBPT,0.0,DEV,2023
+1,Max Verstappen,NED,Red Bull Racing Honda RBPT,437.0,VER,2024
+2,Lando Norris,GBR,McLaren Mercedes,374.0,NOR,2024
+3,Charles Leclerc,MON,Ferrari,356.0,LEC,2024
+4,Oscar Piastri,AUS,McLaren Mercedes,292.0,PIA,2024
+5,Carlos Sainz,ESP,Ferrari,290.0,SAI,2024
+6,George Russell,GBR,Mercedes,245.0,RUS,2024
+7,Lewis Hamilton,GBR,Mercedes,223.0,HAM,2024
+8,Sergio Perez,MEX,Red Bull Racing Honda RBPT,152.0,PER,2024
+9,Fernando Alonso,ESP,Aston Martin Aramco Mercedes,70.0,ALO,2024
+10,Pierre Gasly,FRA,Alpine Renault,42.0,GAS,2024
+11,Nico Hulkenberg,GER,Haas Ferrari,41.0,HUL,2024
+12,Yuki Tsunoda,JPN,RB Honda RBPT,30.0,TSU,2024
+13,Lance Stroll,CAN,Aston Martin Aramco Mercedes,24.0,STR,2024
+14,Esteban Ocon,FRA,Alpine Renault,23.0,OCO,2024
+15,Kevin Magnussen,DEN,Haas Ferrari,16.0,MAG,2024
+16,Alexander Albon,THA,Williams Mercedes,12.0,ALB,2024
+17,Daniel Ricciardo,AUS,RB Honda RBPT,12.0,RIC,2024
+18,Oliver Bearman,GBR,Haas Ferrari,7.0,BEA,2024
+19,Franco Colapinto,ARG,Williams Mercedes,5.0,COL,2024
+20,Guanyu Zhou,CHN,Kick Sauber Ferrari,4.0,ZHO,2024
+21,Liam Lawson,NZL,RB Honda RBPT,4.0,LAW,2024
+22,Valtteri Bottas,FIN,Kick Sauber Ferrari,0.0,BOT,2024
+23,Logan Sargeant,USA,Williams Mercedes,0.0,SAR,2024
+24,Jack Doohan,AUS,Alpine Renault,0.0,DOO,2024
+1,Lando Norris,GBR,McLaren Mercedes,423.0,NOR,2025
+2,Max Verstappen,NED,Red Bull Racing Honda RBPT,421.0,VER,2025
+3,Oscar Piastri,AUS,McLaren Mercedes,410.0,PIA,2025
+4,George Russell,GBR,Mercedes,319.0,RUS,2025
+5,Charles Leclerc,MON,Ferrari,242.0,LEC,2025
+6,Lewis Hamilton,GBR,Ferrari,156.0,HAM,2025
+7,Andrea Kimi Antonelli,ITA,Mercedes,150.0,ANT,2025
+8,Alexander Albon,THA,Williams Mercedes,73.0,ALB,2025
+9,Carlos Sainz,ESP,Williams Mercedes,64.0,SAI,2025
+10,Fernando Alonso,ESP,Aston Martin Aramco Mercedes,56.0,ALO,2025
+11,Nico Hulkenberg,GER,Kick Sauber Ferrari,51.0,HUL,2025
+12,Isack Hadjar,FRA,Racing Bulls Honda RBPT,51.0,HAD,2025
+13,Oliver Bearman,GBR,Haas Ferrari,41.0,BEA,2025
+14,Liam Lawson,NZL,Racing Bulls Honda RBPT,38.0,LAW,2025
+15,Esteban Ocon,FRA,Haas Ferrari,38.0,OCO,2025
+16,Lance Stroll,CAN,Aston Martin Aramco Mercedes,33.0,STR,2025
+17,Yuki Tsunoda,JPN,Red Bull Racing Honda RBPT,33.0,TSU,2025
+18,Pierre Gasly,FRA,Alpine Renault,22.0,GAS,2025
+19,Gabriel Bortoleto,BRA,Kick Sauber Ferrari,19.0,BOR,2025
+20,Franco Colapinto,ARG,Alpine Renault,0.0,COL,2025
+21,Jack Doohan,AUS,Alpine Renault,0.0,DOO,2025
+1,Andrea Kimi Antonelli,ITA,Mercedes,427.0,ANT,2026
+2,Max Verstappen,NED,Red Bull Racing Ford,316.0,VER,2026
+3,George Russell,GBR,Mercedes,282.0,RUS,2026
+4,Lewis Hamilton,GBR,Ferrari,275.0,HAM,2026
+5,Lando Norris,GBR,McLaren Mercedes,274.0,NOR,2026
+6,Charles Leclerc,MON,Ferrari,256.0,LEC,2026
+7,Oscar Piastri,AUS,McLaren Mercedes,182.0,PIA,2026
+8,Isack Hadjar,FRA,Red Bull Racing Ford,126.0,HAD,2026
+9,Liam Lawson,NZL,Racing Bulls Ford,91.0,LAW,2026
+10,Pierre Gasly,FRA,Alpine Mercedes,52.0,GAS,2026
+11,Arvid Lindblad,GBR,Racing Bulls Ford,38.0,LIN,2026
+12,Franco Colapinto,ARG,Alpine Mercedes,35.0,COL,2026
+13,Oliver Bearman,GBR,Haas Ferrari,23.0,BEA,2026
+14,Gabriel Bortoleto,BRA,Audi,15.0,BOR,2026
+15,Nico Hulkenberg,GER,Audi,14.0,HUL,2026
+16,Carlos Sainz,ESP,Williams Mercedes,11.0,SAI,2026
+17,Esteban Ocon,FRA,Haas Ferrari,7.0,OCO,2026
+18,Fernando Alonso,ESP,Aston Martin Aramco Honda,7.0,ALO,2026
+19,Alexander Albon,THA,Williams Mercedes,5.0,ALB,2026
+20,Yuki Tsunoda,JPN,Racing Bulls Ford,1.0,TSU,2026
+21,Ryo Hirakawa,JPN,Haas Ferrari,1.0,HIR,2026
+22,Lance Stroll,CAN,Aston Martin Aramco Honda,0.0,STR,2026
+23,Valtteri Bottas,FIN,Cadillac Ferrari,0.0,BOT,2026
+24,Sergio Perez,MEX,Cadillac Ferrari,0.0,PER,2026
+25,Rafael Camara,BRA,Haas Ferrari,0.0,CAM,2026

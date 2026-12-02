@@ -73,7 +73,14 @@ def main():
         if t is not None and 10 < t < 60:
             pit.append([year(r["Year"]), r["Grand Prix"], r["Driver"], r["Car"], num(round(t, 3))])
 
-    payload = {"races": races, "dstand": dstand, "cstand": cstand, "results": results, "pit": pit}
+    # Written by update_data.py: [year, scheduled rounds, completed rounds] for seasons from 2023 on.
+    status = []
+    if (DATA_DIR / "season_status.csv").exists():
+        status = [[year(r["Year"]), int(r["Rounds"]), int(r["Completed"])]
+                  for r in read_csv("season_status.csv")]
+
+    payload = {"races": races, "dstand": dstand, "cstand": cstand, "results": results, "pit": pit,
+               "status": status}
     js = "window.F1 = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     OUT.write_text(js, encoding="utf-8")
     print(f"Wrote {OUT} ({OUT.stat().st_size / 1024 / 1024:.2f} MB)")

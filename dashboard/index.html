@@ -4,33 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>F1 Data Dashboard</title>
+<meta name="theme-color" content="#15151E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="data.js"></script>
 <style>
+  /* Formula 1 palette: F1 red, carbon black, white. The header is carbon in both themes. */
   :root {
     color-scheme: light;
-    --bg: #f6f6f4;
-    --surface-1: #ffffff;
-    --surface-2: #f0f0ed;
-    --border: #e4e4e0;
-    --grid: #ececea;
-    --text-primary: #191919;
-    --text-secondary: #666666;
-    --accent: #ec4647;
+    --f1-red: #E10600;
+    --carbon: #15151E;
+    --carbon-2: #1F1F27;
+    --carbon-3: #38383F;
+    --bg: #F1F1F3;
+    --surface-1: #FFFFFF;
+    --surface-2: #EBEBEF;
+    --border: #E1E1E6;
+    --grid: #ECECF0;
+    --text-primary: #15151E;
+    --text-secondary: #67676F;
+    --accent: var(--f1-red);
+    --entity: var(--f1-red);        /* focused driver/team colour, set from script */
+    --font: "Titillium Web", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
     --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
-      --bg: #111111;
-      --surface-1: #191919;
-      --surface-2: #232323;
-      --border: #2c2c2c;
-      --grid: #262626;
-      --text-primary: #efefef;
-      --text-secondary: #9c9c9c;
-      --accent: #eb6263;
+      --bg: #101016;
+      --surface-1: #1B1B23;
+      --surface-2: #26262F;
+      --border: #2E2E37;
+      --grid: #282830;
+      --text-primary: #FFFFFF;
+      --text-secondary: #A3A3AD;
       --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
       --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
     }
@@ -38,7 +48,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text-primary);
-    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 15px/1.45 var(--font);
   }
   header {
     position: sticky; top: 0; z-index: 5;
@@ -112,6 +122,72 @@
   footer { color: var(--text-secondary); font-size: 12px; margin-top: 32px; }
   .range-toggle { display: none; }
 
+  /* ================= F1 skin ================= */
+  select, button, input { font-family: var(--font); }
+
+  /* header: carbon black with a red stripe, in both themes */
+  header {
+    background: var(--carbon); color: #fff; border-bottom: 0;
+    box-shadow: 0 3px 0 var(--f1-red), 0 8px 24px rgba(0, 0, 0, .25);
+  }
+  header .sub { color: #A3A3AD; }
+  header h1 { font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .02em; font-size: 20px; }
+  header h1 span:first-child {
+    display: inline-block; background: var(--f1-red); color: #fff; padding: 0 8px 0 6px; margin-right: 6px;
+    transform: skewX(-12deg); border-radius: 2px;
+  }
+  header h1 a { color: inherit; text-decoration: none; display: inline-block; border-radius: 4px; }
+  header h1 a:hover span:first-child { background: #ff1e1a; }
+  header h1 a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  header h1 .long { color: #fff; font-weight: 700; letter-spacing: .06em; font-size: 15px; }
+  header select, header input, header button {
+    background: var(--carbon-2); color: #fff; border-color: var(--carbon-3);
+  }
+  header button:hover, header select:hover, header input:hover { border-color: #6A6A73; }
+  header input::placeholder { color: #8A8A93; }
+  header button:disabled { opacity: .35; cursor: default; }
+  .tabs { background: var(--carbon-2); border: 1px solid var(--carbon-3); }
+  .tabs button { color: #A3A3AD; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; font-weight: 700; border: 0; }
+  .tabs button[aria-selected="true"] { background: var(--f1-red); color: #fff; box-shadow: none; }
+  .chip { font-weight: 600; }
+  .chip[aria-pressed="true"] { background: var(--f1-red); border-color: var(--f1-red); color: #fff; }
+  .divider { background: var(--carbon-3); }
+  .focus-group.active input { border-color: var(--entity); box-shadow: 0 0 0 1px var(--entity); }
+
+  /* page title: heavy italic caps with a colour bar (red, or the focused team's colour) */
+  .range-title { position: relative; padding-left: 14px; margin: 4px 0 18px; }
+  .range-title::before {
+    content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 5px;
+    background: var(--entity); transform: skewX(-12deg); border-radius: 1px;
+  }
+  .range-title h2 { font-size: 30px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.005em; line-height: 1.05; }
+  .range-title .sub { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 600; }
+
+  /* cards */
+  .card { border-radius: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+  .card h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; display: flex; align-items: center; gap: 8px; }
+  .card h3::before { content: ""; width: 3px; height: 13px; background: var(--entity); transform: skewX(-12deg); flex: none; }
+  .card .note { font-size: 12.5px; }
+
+  /* stat tiles: red top edge, big heavy numbers */
+  .kpi { position: relative; overflow: hidden; border-top: 3px solid var(--entity); }
+  .kpi::after {               /* faint speed stripes */
+    content: ""; position: absolute; right: -20px; top: 0; bottom: 0; width: 120px; pointer-events: none;
+    background: repeating-linear-gradient(-60deg, transparent 0 10px, color-mix(in srgb, var(--entity) 7%, transparent) 10px 14px);
+  }
+  .kpi .label { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; font-size: 11.5px; }
+  .kpi .value { font-size: clamp(20px, 2.3vw, 30px); font-weight: 900; font-style: italic; letter-spacing: -.01em; line-height: 1.15; }
+  .kpi .detail { font-size: 12.5px; }
+
+  /* tables */
+  th { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 700; }
+  td { font-variant-numeric: tabular-nums; }
+  a.link:hover { color: var(--f1-red); }
+  .team-dot { display: inline-block; width: 4px; height: 12px; margin-right: 7px; vertical-align: -1px; border-radius: 1px; transform: skewX(-12deg); }
+
+  footer { border-top: 1px solid var(--border); padding-top: 14px; }
+  footer a.link:hover { color: var(--f1-red); }
+
   /* ---------- focus transitions ---------- */
   /* The clicked name (a link, or a ghost label over the chart bar) morphs into the page title;
      the header stays put; the rest of the page fades out and the new view rises in. */
@@ -175,7 +251,7 @@
     .card { padding: 12px; border-radius: 10px; }
     .card-head { flex-wrap: wrap; gap: 0 12px; }
     .card-head input { width: 100% !important; margin-bottom: 10px; }
-    .kpi .value { font-size: 18px; }
+    .kpi .value { font-size: 22px; }
     .kpi .label, .kpi .detail { font-size: 11px; }
     .kpi .detail { white-space: normal; }
     .chart { height: 240px; }
@@ -195,7 +271,7 @@
 <body>
 <header>
   <div class="bar top">
-    <h1><span>F1</span><span class="long"> Data Dashboard</span></h1>
+    <h1><a href="#" id="home" title="Back to the start (latest season, all drivers)"><span>F1</span><span class="long"> Data Dashboard</span></a></h1>
     <div class="tabs" role="tablist">
       <button role="tab" data-view="drivers" aria-selected="true">Drivers</button>
       <button role="tab" data-view="teams" aria-selected="false">Teams</button>
@@ -238,7 +314,7 @@
 <main>
   <div class="range-title"><h2 id="range-title"></h2><span class="sub" id="range-sub"></span></div>
   <div id="view"></div>
-  <footer>Source: CSV files in <code>data/</code>. Rebuild <code>data.js</code> with <code>python dashboard/build_data.py</code> after the CSVs change.
+  <footer>Source: CSV files in <code>data/</code>; seasons from 2023 on come from the <a href="https://github.com/jolpica/jolpica-f1" class="link">Jolpica F1 API</a> and update automatically after each race weekend.
     Team names are grouped by chassis maker (engine suffix stripped, e.g. “McLaren Honda” → McLaren). Points systems changed over the decades, so compare points within similar eras.</footer>
 </main>
 
@@ -256,6 +332,36 @@
   const CS = F1.cstand.map(r => ({ year: r[0], pos: r[1], team: r[2], pts: r[3] || 0 }));
   const RES = F1.results.map(r => ({ year: r[0], gp: r[1], date: r[2], driver: r[3], car: r[4], pts: r[5] || 0, pos: r[6] }));
   const PIT = F1.pit.map(p => ({ year: p[0], gp: p[1], driver: p[2], car: p[3], t: p[4] }));
+  // Team colours, as used in F1 graphics (modern teams) plus classic liveries for older teams.
+  const TEAM_COLORS = {
+    'Red Bull': '#3671C6', 'Ferrari': '#E8002D', 'Mercedes': '#27F4D2', 'McLaren': '#FF8000',
+    'Aston Martin': '#229971', 'Alpine': '#0093CC', 'Williams': '#64C4FF', 'Haas': '#B6BABD',
+    'RB': '#6692FF', 'Racing Bulls': '#6692FF', 'AlphaTauri': '#5E8FAA', 'Toro Rosso': '#469BFF',
+    'Sauber': '#52E252', 'Alfa Romeo': '#C92D4B', 'Audi': '#BB0A30', 'Cadillac': '#C9B37E',
+    'Renault': '#FFF500', 'Racing Point': '#F596C8', 'Force India': '#F596C8', 'Lotus': '#FFB800',
+    'Brawn': '#B8FD6E', 'Toyota': '#CC1E1E', 'Jordan': '#F5C400', 'Jaguar': '#0E6B3A',
+    'Benetton': '#00A651', 'Tyrrell': '#1B3D8F', 'Ligier': '#0055A5', 'Brabham': '#1E73BE',
+    'March': '#E35205', 'Cooper': '#1C6B3A', 'BRM': '#3E7D3E', 'Vanwall': '#0F5D2A',
+    'Maserati': '#B5121B', 'Matra': '#1E6FC6', 'Lancia': '#C8102E', 'Gordini': '#1E4DB7',
+    'Arrows': '#F28C28', 'Prost': '#1E40FF', 'Minardi': '#E6B800',
+  };
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = h => { const [r, g, b] = hexRgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  const mixHex = (h, to, t) => '#' + hexRgb(h).map((v, i) => Math.round(v + (to[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  // Keep team colours visible on either background: darken very light ones in light mode, lift very dark ones in dark mode.
+  const teamColor = name => {
+    const c = TEAM_COLORS[name] || '#8A8A93';
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    if (!dark && lum(c) > .55) return mixHex(c, [0, 0, 0], .28);
+    if (dark && lum(c) < .03) return mixHex(c, [255, 255, 255], .35);
+    return c;
+  };
+  const teamDot = name => `<span class="team-dot" style="background:${teamColor(name)}"></span>`;
+
+  // Seasons still in progress: their standings leader is not (yet) a champion.
+  const ONGOING = new Map((F1.status || []).filter(s => s[2] < s[1]).map(s => [s[0], { rounds: s[1], done: s[2] }]));
+  const isChamp = row => row.pos === '1' && !ONGOING.has(row.year);
+  const progressNote = y => { const o = ONGOING.get(y); return o ? `after ${o.done} of ${o.rounds} rounds` : ''; };
 
   const ALIAS = [
     ['Red Bull', 'Red Bull'], ['RBR', 'Red Bull'], ['Scuderia Toro Rosso', 'Toro Rosso'], ['Toro Rosso', 'Toro Rosso'],
@@ -265,6 +371,7 @@
     ['Super Aguri', 'Super Aguri'], ['Leyton House', 'Leyton House'], ['Kurtis Kraft', 'Kurtis Kraft'],
     ['Frank Williams', 'Frank Williams'], ['Thin Wall', 'Thin Wall'], ['Iso Marlboro', 'Iso Marlboro'],
     ['Euro Brun', 'Euro Brun'], ['Frazer Nash', 'Frazer Nash'],
+    ['Kick Sauber', 'Sauber'], ['Racing Bulls', 'Racing Bulls'],
   ];
   const teamCache = new Map();
   const teamOf = car => {
@@ -457,6 +564,16 @@
   };
 
   function setRange(a, z) { state.from = clampY(a); state.to = clampY(z); render(); }
+
+  // The logo resets everything: Drivers, latest season, no focus.
+  $('home').onclick = e => {
+    e.preventDefault();
+    setPanel(false);
+    transition(() => {
+      Object.assign(state, { view: 'drivers', from: LAST, to: LAST, focus: { drivers: null, teams: null } });
+      render(); scrollTo({ top: 0, behavior: 'instant' });
+    });
+  };
 
   // ---- phones: range controls fold behind a button ----
   const setPanel = open => {
@@ -701,7 +818,7 @@
       const a = m.get(d.driver);
       inc(official, d.driver, d.pts); nat.set(d.driver, d.nat);
       if (!a) continue;
-      if (d.pos === '1') a.titles++;
+      if (isChamp(d)) a.titles++;
       if (isNum(d.pos) && (a.best == null || +d.pos < a.best)) a.best = +d.pos;
     }
     for (const a of m.values()) {
@@ -735,7 +852,11 @@
     $('view').innerHTML = `<div class="grid">
       ${kpi('Races in range', nRaces, `${state.to - state.from + 1} season${single ? '' : 's'} · ${all.length} drivers`)}
       ${single
-        ? kpi("Drivers' champion", byTitles ? byTitles.name : '–', byTitles ? `${fmt(byTitles.points)} pts · ${byTitles.team}` : '')
+        ? (() => {
+            const lead = ds.find(d => d.pos === '1'), on = ONGOING.has(state.from);
+            return kpi(on ? 'Championship leader' : "Drivers' champion", lead ? lead.driver : '–',
+                       lead ? `${fmt(lead.pts)} pts · ${teamOf(lead.car)}${on ? ' · ' + progressNote(state.from) : ''}` : '');
+          })()
         : kpi('Most titles', byTitles ? byTitles.label : '–', byTitles ? `${byTitles.titles} championship${byTitles.titles > 1 ? 's' : ''}${byTitles.tied > 1 ? ' each' : ''}` : '')}
       ${kpi('Most wins', winL ? winL.label : '–', winL ? `${winL.wins} wins${winL.tied > 1 ? ' each' : ''} · ${winners} different winners` : '')}
       ${kpi('Most points', byPts ? byPts.name : '–', byPts ? `${fmt(byPts.points)} pts` : '')}
@@ -759,9 +880,11 @@
 
     progressChart('c-progress', r => r.driver, top, (name, y) => ptsBy.get(name + '|' + y) ?? null);
     const pickD = (n, src) => setFocus('drivers', n, src);
-    hbar('c-wins', byWins.map(a => [a.name, a.wins]), T.series[0], v => `${v} wins`, undefined, pickD);
-    hbar('c-podiums', topBy(m, a => a.podiums, 12).map(a => [a.name, a.podiums]), T.series[2], v => `${v} podiums`, undefined, pickD);
-    hbar('c-avgfin', avgFin.map(a => [a.name, Math.round(a.avgFinish * 10) / 10, a]), T.series[6],
+    // bars wear each driver's main team colour in this range
+    const byPods = topBy(m, a => a.podiums, 12);
+    hbar('c-wins', byWins.map(a => [a.name, a.wins]), byWins.map(a => teamColor(a.team)), v => `${v} wins`, undefined, pickD);
+    hbar('c-podiums', byPods.map(a => [a.name, a.podiums]), byPods.map(a => teamColor(a.team)), v => `${v} podiums`, undefined, pickD);
+    hbar('c-avgfin', avgFin.map(a => [a.name, Math.round(a.avgFinish * 10) / 10, a]), avgFin.map(a => teamColor(a.team)),
          (v, row) => `avg P${v} over ${row[2].finishes} finishes`, 'Not enough finishes in this range', pickD);
 
     renderTable($('t-champs'), single ? [
@@ -770,7 +893,7 @@
       { title: 'Car', key: 'car', fmt: r => `<span class="muted">${esc(r.car)}</span>` },
       { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
     ] : [
-      { title: 'Year', key: 'year', num: true },
+      { title: 'Year', key: 'year', num: true, fmt: r => ONGOING.has(r.year) ? `${r.year} <span class="muted">(leader)</span>` : r.year },
       { title: 'Driver', key: 'driver', fmt: r => link('drivers', r.driver) },
       { title: 'Car', key: 'car', fmt: r => `<span class="muted">${esc(r.car)}</span>` },
       { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
@@ -779,7 +902,7 @@
     const t = renderTable($('t-all'), [
       { title: 'Driver', key: 'name', search: true, fmt: r => link('drivers', r.name) },
       { title: 'Nat', key: 'nat', search: true, fmt: r => `<span class="muted">${esc(r.nat)}</span>` },
-      { title: 'Main team', key: 'team', search: true, fmt: r => r.team ? link('teams', r.team) : '' },
+      { title: 'Main team', key: 'team', search: true, fmt: r => r.team ? teamDot(r.team) + link('teams', r.team) : '' },
       { title: 'Seasons', key: 'nSeasons', num: true, sort: r => r.seasons.size, fmt: r => r.seasons.size },
       { title: 'Starts', key: 'starts', num: true },
       { title: 'Wins', key: 'wins', num: true },
@@ -799,7 +922,7 @@
     const cs = CS.filter(c => inRange(c.year));
     for (const c of cs) {
       const a = m.get(c.teamN); if (!a) continue;
-      if (c.pos === '1') a.titles++;
+      if (isChamp(c)) a.titles++;
       if (isNum(c.pos) && (a.best == null || +c.pos < a.best)) a.best = +c.pos;
     }
     const pitBy = new Map();
@@ -838,8 +961,11 @@
     $('view').innerHTML = `<div class="grid">
       ${kpi('Races in range', nRaces, `${state.to - state.from + 1} season${single ? '' : 's'} · ${all.length} teams`)}
       ${single
-        ? kpi("Constructors' champion", byTitles ? byTitles.name : '–',
-              byTitles ? (() => { const c = cs.find(c => c.pos === '1'); return c ? `${fmt(c.pts)} pts · ${c.team}` : ''; })() : 'Not awarded before 1958')
+        ? (() => {
+            const lead = cs.find(c => c.pos === '1'), on = ONGOING.has(state.from);
+            return kpi(on ? 'Championship leader' : "Constructors' champion", lead ? lead.teamN : '–',
+                       lead ? `${fmt(lead.pts)} pts · ${lead.team}${on ? ' · ' + progressNote(state.from) : ''}` : 'Not awarded before 1958');
+          })()
         : kpi("Most constructors' titles", byTitles ? byTitles.label : '–', byTitles ? `${byTitles.titles} title${byTitles.titles > 1 ? 's' : ''}${byTitles.tied > 1 ? ' each' : ''}` : 'Not awarded before 1958')}
       ${kpi('Most wins', winL ? winL.label : '–', winL ? `${winL.wins} wins${winL.tied > 1 ? ' each' : ''} · ${winners} different winning teams` : '')}
       ${kpi('Most points', byPts ? byPts.name : '–', byPts ? `${fmt(byPts.pts)} pts scored by its drivers` : '')}
@@ -864,8 +990,9 @@
 
     progressChart('c-progress', r => r.team, top, (name, y) => ptsBy.has(name + '|' + y) ? ptsBy.get(name + '|' + y) : null);
     const pickT = (n, src) => setFocus('teams', n, src);
-    hbar('c-wins', byWins.map(a => [a.name, a.wins]), T.series[1], v => `${v} wins`, undefined, pickT);
-    hbar('c-podiums', topBy(m, a => a.podiums, 12).map(a => [a.name, a.podiums]), T.series[2], v => `${v} podiums`, undefined, pickT);
+    const byPods = topBy(m, a => a.podiums, 12);
+    hbar('c-wins', byWins.map(a => [a.name, a.wins]), byWins.map(a => teamColor(a.name)), v => `${v} wins`, undefined, pickT);
+    hbar('c-podiums', byPods.map(a => [a.name, a.podiums]), byPods.map(a => teamColor(a.name)), v => `${v} podiums`, undefined, pickT);
     if (!anyPit) empty('c-pit', 'Pit stop data starts in 1994.<br>Pick a range that includes 1994 or later.');
     else if (!pitRows.length) empty('c-pit', 'Not enough pit stops in this range');
     else make('c-pit', {
@@ -873,7 +1000,7 @@
       type: 'line',
       data: { labels: pitRows.map(a => a.name), datasets: [{
         data: pitRows.map(a => Math.round(a.pitMedian * 100) / 100), showLine: false,
-        pointRadius: 6, pointHoverRadius: 8, backgroundColor: T.series[3], borderColor: T.surface, borderWidth: 2 }] },
+        pointRadius: 7, pointHoverRadius: 9, backgroundColor: pitRows.map(a => teamColor(a.name)), borderColor: T.surface, borderWidth: 2 }] },
       options: (() => {
         const o = baseOpts({ indexAxis: 'y', ...pickable(pickT) });
         o.scales.y.grid.display = false; o.scales.y.ticks.color = T.text; o.scales.y.ticks.autoSkip = false;
@@ -891,13 +1018,13 @@
       { title: 'Team', key: 'team', fmt: r => `<a href="#" class="link" data-fv="teams" data-fn="${esc(r.teamN)}">${esc(r.team)}</a>` },
       { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
     ] : [
-      { title: 'Year', key: 'year', num: true },
+      { title: 'Year', key: 'year', num: true, fmt: r => ONGOING.has(r.year) ? `${r.year} <span class="muted">(leader)</span>` : r.year },
       { title: 'Team', key: 'team', fmt: r => `<a href="#" class="link" data-fv="teams" data-fn="${esc(r.teamN)}">${esc(r.team)}</a>` },
       { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
     ], champsRows);
 
     const t = renderTable($('t-all'), [
-      { title: 'Team', key: 'name', search: true, fmt: r => link('teams', r.name) },
+      { title: 'Team', key: 'name', search: true, fmt: r => teamDot(r.name) + link('teams', r.name) },
       { title: 'Seasons', key: 'nSeasons', num: true },
       { title: 'Car starts', key: 'starts', num: true },
       { title: 'Drivers', key: 'nDrivers', num: true },
@@ -961,7 +1088,7 @@
     }
     const total = rows.length;
     hbar(id, [['Win', w], ['2nd – 3rd', pod], ['Points, 4th or lower', pts], ['Finished, no points', fin], ['Not classified', nc]],
-         T.series[0], v => `${v} of ${total} starts (${pct(v, total)}%)`);
+         ENT, v => `${v} of ${total} starts (${pct(v, total)}%)`);
   }
   function pitChart(id, stops, single) {
     if (!stops.length) return empty(id, state.to < 1994 ? 'Pit stop data starts in 1994.' : 'No pit stops recorded in this range.');
@@ -977,7 +1104,7 @@
     const med = keys.map(k => Math.round(median(groups.get(k)) * 100) / 100);
     make(id, {
       type: 'line',
-      data: { labels: keys, datasets: [{ data: med, borderColor: T.series[3], backgroundColor: T.series[3],
+      data: { labels: keys, datasets: [{ data: med, borderColor: ENT, backgroundColor: ENT,
                borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, tension: 0 }] },
       options: (() => {
         const o = baseOpts({ interaction: { mode: 'index', intersect: false } });
@@ -1006,7 +1133,7 @@
     const wins = res.filter(r => r.pos === '1').length;
     const podiums = res.filter(r => isNum(r.pos) && +r.pos <= 3).length;
     const points = ds.length ? sum(ds, d => d.pts) : sum(res, r => r.pts);
-    const titles = ds.filter(d => d.pos === '1').length;
+    const titles = ds.filter(isChamp).length;
     const bestArr = ds.filter(d => isNum(d.pos)).map(d => +d.pos);
     const best = bestArr.length ? Math.min(...bestArr) : null;
     const teams = new Map(); for (const r of res) inc(teams, r.team);
@@ -1047,20 +1174,20 @@
     </div>`;
 
     if (single) {
-      posLine('f-main', res.map(r => r.gp), res.map(r => isNum(r.pos) ? +r.pos : null), T.series[0],
+      posLine('f-main', res.map(r => r.gp), res.map(r => isNum(r.pos) ? +r.pos : null), ENT,
         i => [` ${posLabel(res[i].pos)} · ${fmt(res[i].pts)} pts`, ` ${res[i].car}`], 'No classified finishes');
-      vbars('f-perseason', res.map(r => r.gp), [{ label: 'Points', data: res.map(r => r.pts), color: T.series[0] }], 'pts');
+      vbars('f-perseason', res.map(r => r.gp), [{ label: 'Points', data: res.map(r => r.pts), color: ENT }], 'pts');
     } else {
       const ys = yearsBetween(seasons);
       const byYear = new Map(ds.map(d => [d.year, d]));
-      posLine('f-main', ys, ys.map(y => { const d = byYear.get(y); return d && isNum(d.pos) ? +d.pos : null; }), T.series[0],
+      posLine('f-main', ys, ys.map(y => { const d = byYear.get(y); return d && isNum(d.pos) ? +d.pos : null; }), ENT,
         i => { const d = byYear.get(ys[i]); return d ? [` ${posLabel(d.pos)} · ${fmt(d.pts)} pts`, ` ${d.car}`] : ' Did not race'; },
         'Not classified in any championship in this range');
       const w = new Map(), p = new Map();
       for (const r of res) if (isNum(r.pos)) { if (+r.pos === 1) inc(w, r.year); if (+r.pos <= 3) inc(p, r.year); }
       vbars('f-perseason', ys, [
-        { label: 'Wins', data: ys.map(y => w.get(y) || 0), color: T.series[0] },
-        { label: 'Podiums', data: ys.map(y => p.get(y) || 0), color: T.series[2] },
+        { label: 'Wins', data: ys.map(y => w.get(y) || 0), color: ENT },
+        { label: 'Podiums', data: ys.map(y => p.get(y) || 0), color: T.muted },
       ], '');
     }
     breakdownChart('f-breakdown', res);
@@ -1076,7 +1203,7 @@
     renderTable($('f-results'), [
       { title: 'Date', key: 'date' },
       { title: 'Grand Prix', key: 'gp' },
-      { title: 'Team', key: 'team', fmt: r => link('teams', r.team) + ` <span class="muted">${esc(r.car)}</span>` },
+      { title: 'Team', key: 'team', fmt: r => teamDot(r.team) + link('teams', r.team) + ` <span class="muted">${esc(r.car)}</span>` },
       { title: 'Result', key: 'pos', num: true, sort: r => isNum(r.pos) ? +r.pos : 999, fmt: r => posLabel(r.pos) },
       { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
       { title: 'Teammate(s)', key: 'mates', fmt: r => mateRows(r).map(m => `${link('drivers', m.driver)} <span class="muted">${posLabel(m.pos)}</span>`).join(', ') },
@@ -1119,8 +1246,8 @@
     for (const c of CS) if (c.teamN === name && inRange(c.year) && isNum(c.pos)) {
       const cur = csBest.get(c.year); if (!cur || +c.pos < +cur.pos) csBest.set(c.year, c);
     }
-    const titles = [...csBest.values()].filter(c => c.pos === '1').length;
-    const drvTitles = DS.filter(d => inRange(d.year) && d.pos === '1' && teamOf(d.car) === name).length;
+    const titles = [...csBest.values()].filter(isChamp).length;
+    const drvTitles = DS.filter(d => inRange(d.year) && isChamp(d) && teamOf(d.car) === name).length;
     const bestCS = csBest.size ? Math.min(...[...csBest.values()].map(c => +c.pos)) : null;
 
     $('view').innerHTML = `<div class="grid">
@@ -1149,20 +1276,20 @@
     </div>`;
 
     if (single) {
-      posLine('f-main', races.map(x => x.gp), races.map(x => x.best), T.series[1],
+      posLine('f-main', races.map(x => x.gp), races.map(x => x.best), ENT,
         i => races[i].rows.map(r => ` ${r.driver}: ${posLabel(r.pos)}${r.pts ? ` (${fmt(r.pts)} pts)` : ''}`), 'No classified finishes');
-      vbars('f-perseason', races.map(x => x.gp), [{ label: 'Points', data: races.map(x => x.pts), color: T.series[1] }], 'pts');
+      vbars('f-perseason', races.map(x => x.gp), [{ label: 'Points', data: races.map(x => x.pts), color: ENT }], 'pts');
     } else {
       const ys = yearsBetween(seasons);
-      posLine('f-main', ys, ys.map(y => csBest.has(y) ? +csBest.get(y).pos : null), T.series[1],
+      posLine('f-main', ys, ys.map(y => csBest.has(y) ? +csBest.get(y).pos : null), ENT,
         i => { const c = csBest.get(ys[i]); return c ? [` ${posLabel(c.pos)} · ${fmt(c.pts)} pts`, ` ${c.team}`] : ' Not classified'; },
         'No constructors’ championship results in this range (awarded from 1958).');
       const w = new Map(), p = new Map();
       for (const x of races) if (x.best === 1) inc(w, x.year);
       for (const r of res) if (isNum(r.pos) && +r.pos <= 3) inc(p, r.year);
       vbars('f-perseason', ys, [
-        { label: 'Wins', data: ys.map(y => w.get(y) || 0), color: T.series[1] },
-        { label: 'Podiums', data: ys.map(y => p.get(y) || 0), color: T.series[2] },
+        { label: 'Wins', data: ys.map(y => w.get(y) || 0), color: ENT },
+        { label: 'Podiums', data: ys.map(y => p.get(y) || 0), color: T.muted },
       ], '');
     }
     breakdownChart('f-breakdown', res);
@@ -1188,9 +1315,26 @@
 
   // ================= render =================
   const phone = matchMedia('(max-width: 700px)');
+  const F1_RED = '#E10600';
+  let ENT = F1_RED;   // accent for the current view: the focused team's colour, else F1 red
+
+  // Main team of a driver within the current range (most starts).
+  function mainTeam(driver) {
+    const c = new Map();
+    for (const r of RES) if (r.driver === driver && r.year >= state.from && r.year <= state.to) inc(c, r.team);
+    return mode(c);
+  }
+
   function render() {
     T = theme();
-    if (window.Chart) Chart.defaults.font.size = phone.matches ? 11 : 12;
+    if (window.Chart) {
+      Chart.defaults.font.size = phone.matches ? 11 : 12;
+      Chart.defaults.font.family = '"Titillium Web", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    }
+    const fv = state.focus[state.view];
+    const entTeam = fv ? (state.view === 'teams' ? fv : mainTeam(fv)) : null;
+    ENT = entTeam ? teamColor(entTeam) : F1_RED;
+    document.documentElement.style.setProperty('--entity', ENT);
     syncControls(); writeHash(); destroyAll();
     const inRange = y => y >= state.from && y <= state.to;
     const single = state.from === state.to;
@@ -1206,10 +1350,15 @@
       $('range-sub').textContent = state.view === 'drivers' ? 'All drivers' : 'All teams';
       (state.view === 'drivers' ? renderDrivers : renderTeams)(inRange, single, nRaces);
     }
+    // e.g. "· 2026 in progress, after 22 of 23 rounds"
+    const live = [...ONGOING.keys()].filter(inRange);
+    if (live.length) $('range-sub').textContent += ` · ${live[0]} in progress, ${progressNote(live[0])}`;
   }
 
   readHash();
-  render();
+  // Wait (briefly) for the web font so chart labels are measured with it; fall back after 1.2 s.
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))])
+    .then(render);
   addEventListener('hashchange', () => { readHash(); render(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
   phone.addEventListener('change', render);   // e.g. rotating a phone across the breakpoint
