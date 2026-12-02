@@ -10,6 +10,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="data.js"></script>
+<script>
+  // Theme before first paint: the visitor's saved choice, else the system setting.
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    document.documentElement.dataset.theme =
+      saved === 'light' || saved === 'dark' ? saved
+        : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  })();
+</script>
 <style>
   /* Formula 1 palette: F1 red, carbon black, white. The header is carbon in both themes. */
   :root {
@@ -31,19 +41,18 @@
     --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
     --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --bg: #101016;
-      --surface-1: #1B1B23;
-      --surface-2: #26262F;
-      --border: #2E2E37;
-      --grid: #282830;
-      --text-primary: #FFFFFF;
-      --text-secondary: #A3A3AD;
-      --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
-      --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
-    }
+  /* data-theme is set before first paint (script below): the saved choice, else the system setting */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101016;
+    --surface-1: #1B1B23;
+    --surface-2: #26262F;
+    --border: #2E2E37;
+    --grid: #282830;
+    --text-primary: #FFFFFF;
+    --text-secondary: #A3A3AD;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
   }
   * { box-sizing: border-box; }
   body {
@@ -146,6 +155,14 @@
   header button:hover, header select:hover, header input:hover { border-color: #6A6A73; }
   header input::placeholder { color: #8A8A93; }
   header button:disabled { opacity: .35; cursor: default; }
+  .theme-toggle { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0;
+                  border: 1px solid var(--carbon-3); border-radius: 8px; cursor: pointer; flex: none; }
+  .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2;
+                      stroke-linecap: round; stroke-linejoin: round; }
+  .theme-toggle:hover { color: var(--f1-red); }
+  .theme-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* shows what a click switches to: the moon in light mode, the sun in dark mode */
+  :root[data-theme="light"] .theme-toggle .sun, :root[data-theme="dark"] .theme-toggle .moon { display: none; }
   .tabs { background: var(--carbon-2); border: 1px solid var(--carbon-3); }
   .tabs button { color: #A3A3AD; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; font-weight: 700; border: 0; }
   .tabs button[aria-selected="true"] { background: var(--f1-red); color: #fff; box-shadow: none; }
@@ -287,6 +304,10 @@
     <div class="sub" id="coverage"></div>
     <!-- phones only: shows the current range and opens the range controls -->
     <button class="range-toggle" id="range-toggle" aria-expanded="false" aria-controls="range-panel"></button>
+    <button class="theme-toggle" id="theme-toggle" type="button">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
   </div>
   <div class="bar range-panel" id="range-panel">
     <div class="chips" id="chips"></div>
@@ -351,7 +372,7 @@
   // Keep team colours visible on either background: darken very light ones in light mode, lift very dark ones in dark mode.
   const teamColor = name => {
     const c = TEAM_COLORS[name] || '#8A8A93';
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const dark = document.documentElement.dataset.theme === 'dark';
     if (!dark && lum(c) > .55) return mixHex(c, [0, 0, 0], .28);
     if (dark && lum(c) < .03) return mixHex(c, [255, 255, 255], .35);
     return c;
@@ -1360,7 +1381,31 @@
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))])
     .then(render);
   addEventListener('hashchange', () => { readHash(); render(); });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  // ---- light / dark theme ----
+  const root = document.documentElement;
+  const syncThemeButton = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    $('theme-toggle').setAttribute('aria-label', `Switch to ${next} theme`);
+    $('theme-toggle').title = `Switch to ${next} theme`;
+  };
+  const applyTheme = t => {
+    const swap = () => { root.dataset.theme = t; syncThemeButton(); render(); };
+    // a quick cross-fade where supported; charts redraw with the new colours underneath
+    if (document.startViewTransition && !reducedMotion.matches) document.startViewTransition(swap);
+    else swap();
+  };
+  $('theme-toggle').onclick = () => {
+    const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', t); } catch (e) {}
+    applyTheme(t);
+  };
+  syncThemeButton();
+  // Follow the system setting until the visitor picks a theme themselves.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (err) {}
+    if (!saved) applyTheme(e.matches ? 'dark' : 'light');
+  });
   phone.addEventListener('change', render);   // e.g. rotating a phone across the breakpoint
 })();
 </script>
