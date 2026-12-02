@@ -45,6 +45,16 @@ def year(s):
     return int(float(s))
 
 
+def lap_seconds(s):
+    """'1:31.471' -> 91.471, '58.2' -> 58.2; None if it isn't a lap time."""
+    try:
+        parts = (s or "").strip().split(":")
+        secs = sum(float(p) * 60 ** i for i, p in enumerate(reversed(parts)))
+    except ValueError:
+        return None
+    return secs if 20 < secs < 600 else None
+
+
 def main():
     print("Reading race summaries...")
     races = [[year(r["Year"]), r["Grand Prix"], iso_date(r["Date"]), r["Winner"], r["WinnerCode"],
@@ -79,8 +89,49 @@ def main():
         status = [[year(r["Year"]), int(r["Rounds"]), int(r["Completed"])]
                   for r in read_csv("season_status.csv")]
 
+    # Qualifying and practice are big (60k+ rows), so names are stored once in lookup tables
+    # (F1.names: drivers, cars, grands prix) and the rows hold indexes into them.
+    tables = {"d": [], "c": [], "g": []}
+    index = {k: {} for k in tables}
+
+    def ix(kind, value):
+        i = index[kind].get(value)
+        if i is None:
+            i = index[kind][value] = len(tables[kind])
+            tables[kind].append(value)
+        return i
+
+    def best_ms(*times):
+        """The fastest of a row's lap times, in whole milliseconds; None if it has none."""
+        secs = [lap_seconds(t) for t in times]
+        secs = [s for s in secs if s]
+        return round(min(secs) * 1000) if secs else None
+
+    print("Reading qualifying...")
+    # [year, gp, driver, car, position (None if not classified), best lap ms]
+    quali, seen = [], set()
+    for r in read_csv("qualifyings.csv"):
+        key = (r["Year"], r["Grand Prix"], r["Driver"])
+        if key in seen:          # some seasons list a session twice
+            continue
+        seen.add(key)
+        quali.append([year(r["Year"]), ix("g", r["Grand Prix"]), ix("d", r["Driver"]), ix("c", r["Car"]),
+                      num(r["Pos"]), best_ms(r["Time"], r["Q1"], r["Q2"], r["Q3"])])
+
+    print("Reading practice...")
+    # [year, gp, session number, driver, car, position, best lap ms]
+    practice, seen = [], set()
+    for r in read_csv("practices.csv"):
+        session = int(r["Detail"].rsplit("-", 1)[1])
+        key = (r["Year"], r["Grand Prix"], session, r["Driver"])
+        if key in seen:
+            continue
+        seen.add(key)
+        practice.append([year(r["Year"]), ix("g", r["Grand Prix"]), session, ix("d", r["Driver"]),
+                         ix("c", r["Car"]), num(r["Pos"]), best_ms(r["Time"])])
+
     payload = {"races": races, "dstand": dstand, "cstand": cstand, "results": results, "pit": pit,
-               "status": status}
+               "status": status, "names": tables, "quali": quali, "practice": practice}
     js = "window.F1 = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     OUT.write_text(js, encoding="utf-8")
     print(f"Wrote {OUT} ({OUT.stat().st_size / 1024 / 1024:.2f} MB)")

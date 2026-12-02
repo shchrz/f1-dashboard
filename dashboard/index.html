@@ -416,6 +416,24 @@
   for (const c of CS) c.teamN = teamOf(c.team);
   for (const p of PIT) { p.team = teamOf(p.car); p.driver = canon(p.driver); }
 
+  // Qualifying and practice. data.js stores names once (F1.names) and rows point into those lists.
+  // Each row gets `gap`: % slower than the session's fastest lap (sessions with too few times are skipped).
+  const NM = F1.names || { d: [], c: [], g: [] };
+  const nmDriver = NM.d.map(canon), nmTeam = NM.c.map(teamOf);
+  const QUALI = (F1.quali || []).map(r => ({ year: r[0], gp: NM.g[r[1]], driver: nmDriver[r[2]], team: nmTeam[r[3]],
+    car: NM.c[r[3]], pos: r[4], ms: r[5], sk: r[0] + '|' + r[1] }));
+  const PRAC = (F1.practice || []).map(r => ({ year: r[0], gp: NM.g[r[1]], s: r[2], driver: nmDriver[r[3]], team: nmTeam[r[4]],
+    car: NM.c[r[4]], pos: r[5], ms: r[6], sk: r[0] + '|' + r[1] + '|' + r[2] }));
+  for (const rows of [QUALI, PRAC]) {
+    const fastest = new Map(), timed = new Map();
+    for (const r of rows) if (r.ms) {
+      timed.set(r.sk, (timed.get(r.sk) || 0) + 1);
+      if (!(fastest.get(r.sk) <= r.ms)) fastest.set(r.sk, r.ms);
+    }
+    for (const r of rows) r.gap = r.ms && timed.get(r.sk) >= 8 ? (r.ms / fastest.get(r.sk) - 1) * 100 : null;
+  }
+  const QUALI_FROM = 1984, PRAC_FROM = Math.min(...PRAC.map(r => r.year));
+
   // In the 1950s a driver could take over a teammate's car and win in it; the per-driver results
   // then show their own car's DNF/shared result. Credit the win from the race summaries.
   {
@@ -697,7 +715,7 @@
     },
     onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
   };
-  const hbar = (id, rows, color, valFmt, emptyMsg = 'No data in this range', onPick = null) => {
+  const hbar = (id, rows, color, valFmt, emptyMsg = 'No data in this range', onPick = null, tweak = null) => {
     if (!rows.length) return empty(id, emptyMsg);
     make(id, {
       type: 'bar',
@@ -709,6 +727,7 @@
         o.scales.x.ticks.precision = 0;
         o.plugins.tooltip.callbacks = { label: c => ' ' + valFmt(c.parsed.x, rows[c.dataIndex]) };
         if (onPick) o.plugins.tooltip.callbacks.footer = () => 'Click to focus';
+        if (tweak) tweak(o);
         return o;
       })(),
     });
@@ -821,6 +840,69 @@
     return { ...best, label: tied.length > 3 ? `${tied.length}-way tie` : short.join(' & '), tied: tied.length };
   };
 
+  // ---- qualifying & practice ----
+  // Pole positions (qualifying P1) per driver or team.
+  function polesBy(keyOf, inRange) {
+    const m = new Map();
+    for (const q of QUALI) if (q.pos === 1 && inRange(q.year)) inc(m, keyOf(q));
+    return m;
+  }
+  // Median gap to the session's fastest lap, per driver or team. A team counts its faster car in
+  // each session. Only names with at least minN timed sessions are kept; best first.
+  function paceBy(rows, keyOf, inRange, minN) {
+    const best = new Map();
+    for (const r of rows) if (r.gap != null && inRange(r.year)) {
+      const k = keyOf(r) + '\u0001' + r.sk, g = best.get(k);
+      if (g == null || r.gap < g) best.set(k, r.gap);
+    }
+    const per = new Map();
+    for (const [k, g] of best) {
+      const n = k.slice(0, k.indexOf('\u0001'));
+      if (!per.has(n)) per.set(n, []);
+      per.get(n).push(g);
+    }
+    return [...per].filter(([, v]) => v.length >= minN)
+      .map(([name, v]) => ({ name, gap: median(v), n: v.length })).sort((a, b) => a.gap - b.gap);
+  }
+  const sessionsIn = (rows, inRange) => new Set(rows.filter(r => r.gap != null && inRange(r.year)).map(r => r.sk)).size;
+  // "at least a quarter of the sessions", kept between 3 and 30
+  const minSessions = n => Math.max(3, Math.min(30, Math.ceil(n * 0.25)));
+  const gapFmt = v => '+' + v.toFixed(v < 1 ? 2 : 1) + '%';
+  const pctAxis = o => { o.scales.x.ticks.precision = undefined; o.scales.x.ticks.callback = v => v + '%'; };
+  // The overview's qualifying row: poles, qualifying pace, practice pace.
+  function qualiCharts(byPoles, qPace, pPace, colorOf, onPick) {
+    hbar('c-poles', byPoles.map(a => [a.name, a.poles]), byPoles.map(a => colorOf(a.name)),
+         v => `${v} pole${v === 1 ? '' : 's'}`, 'No pole positions recorded in this range', onPick);
+    const rows = list => list.map(a => [a.name, Math.round(a.gap * 100) / 100, a]);
+    const tip = (v, row) => `${gapFmt(row[2].gap)} median · ${row[2].n} sessions`;
+    hbar('c-qpace', rows(qPace), qPace.map(a => colorOf(a.name)), tip,
+         state.to < QUALI_FROM ? `Qualifying lap times start in ${QUALI_FROM}.` : 'Not enough timed qualifying sessions in this range',
+         onPick, pctAxis);
+    hbar('c-ppace', rows(pPace), pPace.map(a => colorOf(a.name)), tip,
+         state.to < PRAC_FROM ? `Practice results start in ${PRAC_FROM}.` : 'Not enough timed practice sessions in this range',
+         onPick, pctAxis);
+  }
+  // Average position in each session type (practice 1–4, qualifying, race) for one driver or team;
+  // for a team, its better-placed car in each session.
+  function sessionAverages(match, inRange, raceRows) {
+    const groups = [];
+    const add = (label, rows) => {
+      const per = new Map();
+      for (const r of rows) if (match(r) && inRange(r.year) && Number.isInteger(r.pos)) {
+        const cur = per.get(r.sk); if (cur == null || r.pos < cur) per.set(r.sk, r.pos);
+      }
+      if (per.size) groups.push([label, Math.round([...per.values()].reduce((s, v) => s + v, 0) / per.size * 10) / 10, per.size]);
+    };
+    for (const s of [1, 2, 3, 4]) add('Practice ' + s, PRAC.filter(r => r.s === s));
+    add('Qualifying', QUALI);
+    const race = new Map();
+    for (const r of raceRows) if (isNum(r.pos)) {
+      const k = r.year + '|' + r.gp, cur = race.get(k); if (cur == null || +r.pos < cur) race.set(k, +r.pos);
+    }
+    if (race.size) groups.push(['Race (classified)', Math.round([...race.values()].reduce((s, v) => s + v, 0) / race.size * 10) / 10, race.size]);
+    return groups;
+  }
+
   function kpi(label, value, detail) {
     return `<div class="card kpi span-3"><div class="label">${label}</div>
       <div class="value" title="${esc(value)}">${esc(value)}</div><div class="detail" title="${esc(detail)}">${esc(detail)}</div></div>`;
@@ -870,6 +952,13 @@
       ? ds.filter(d => isNum(d.pos)).sort((a, b) => +a.pos - +b.pos).slice(0, 10)
       : DS.filter(d => inRange(d.year) && d.pos === '1').sort((a, b) => b.year - a.year);
 
+    const poles = polesBy(q => q.driver, inRange);
+    for (const a of all) a.poles = poles.get(a.name) || 0;
+    const byPoles = topBy(m, a => a.poles, 12);
+    const qMin = minSessions(sessionsIn(QUALI, inRange)), pMin = minSessions(sessionsIn(PRAC, inRange));
+    const qPace = paceBy(QUALI, r => r.driver, inRange, qMin).slice(0, 12);
+    const pPace = paceBy(PRAC, r => r.driver, inRange, pMin).slice(0, 12);
+
     $('view').innerHTML = `<div class="grid">
       ${kpi('Races in range', nRaces, `${state.to - state.from + 1} season${single ? '' : 's'} · ${all.length} drivers`)}
       ${single
@@ -894,6 +983,10 @@
       ${card(4, single ? 'Final standings' : 'Champions', single ? 'Top 10 in the drivers’ championship' : 'Drivers’ champion of each season',
           '<div class="table-wrap" style="max-height:400px"><table id="t-champs"></table></div>')}
 
+      ${card(4, 'Pole positions', 'Fastest in qualifying · top 12', chartBox('c-poles', true))}
+      ${card(4, 'Qualifying pace', `Median gap to the fastest lap of each qualifying · at least ${qMin} sessions · lower is better`, chartBox('c-qpace', true))}
+      ${card(4, 'Practice pace', `Median gap to the fastest lap of each practice session · at least ${pMin} sessions · lower is better`, chartBox('c-ppace', true))}
+
       ${card(12, 'All drivers', 'Every driver who started a race in this range · click a name to focus on it, a header to sort',
           '<div class="table-wrap"><table id="t-all"></table></div>',
           '<input id="q" type="search" placeholder="Search driver, team, nationality…" style="width:260px">')}
@@ -907,6 +1000,7 @@
     hbar('c-podiums', byPods.map(a => [a.name, a.podiums]), byPods.map(a => teamColor(a.team)), v => `${v} podiums`, undefined, pickD);
     hbar('c-avgfin', avgFin.map(a => [a.name, Math.round(a.avgFinish * 10) / 10, a]), avgFin.map(a => teamColor(a.team)),
          (v, row) => `avg P${v} over ${row[2].finishes} finishes`, 'Not enough finishes in this range', pickD);
+    qualiCharts(byPoles, qPace, pPace, n => teamColor(m.get(n)?.team), pickD);
 
     renderTable($('t-champs'), single ? [
       { title: 'Pos', key: 'pos', num: true },
@@ -928,6 +1022,7 @@
       { title: 'Starts', key: 'starts', num: true },
       { title: 'Wins', key: 'wins', num: true },
       { title: 'Podiums', key: 'podiums', num: true },
+      { title: 'Poles', key: 'poles', num: true },
       { title: 'Points', key: 'points', num: true, fmt: r => fmt(r.points) },
       { title: 'Titles', key: 'titles', num: true },
       { title: 'Best champ. pos', key: 'best', num: true, fmt: r => numOr(r.best, v => 'P' + v) },
@@ -979,6 +1074,13 @@
       ? cs.filter(c => isNum(c.pos)).sort((a, b) => +a.pos - +b.pos)
       : CS.filter(c => inRange(c.year) && c.pos === '1').sort((a, b) => b.year - a.year);
 
+    const poles = polesBy(q => q.team, inRange);
+    for (const a of all) a.poles = poles.get(a.name) || 0;
+    const byPoles = topBy(m, a => a.poles, 12);
+    const qMin = minSessions(sessionsIn(QUALI, inRange)), pMin = minSessions(sessionsIn(PRAC, inRange));
+    const qPace = paceBy(QUALI, r => r.team, inRange, qMin).slice(0, 12);
+    const pPace = paceBy(PRAC, r => r.team, inRange, pMin).slice(0, 12);
+
     $('view').innerHTML = `<div class="grid">
       ${kpi('Races in range', nRaces, `${state.to - state.from + 1} season${single ? '' : 's'} · ${all.length} teams`)}
       ${single
@@ -1004,6 +1106,10 @@
           single ? 'Final classification' : 'Champion of each season (awarded from 1958)',
           '<div class="table-wrap" style="max-height:400px"><table id="t-champs"></table></div>')}
 
+      ${card(4, 'Pole positions', 'Fastest in qualifying, with either car · top 12', chartBox('c-poles', true))}
+      ${card(4, 'Qualifying pace', `Median gap of the faster car to the fastest lap of each qualifying · at least ${qMin} sessions · lower is better`, chartBox('c-qpace', true))}
+      ${card(4, 'Practice pace', `Median gap of the faster car to the fastest lap of each practice session · at least ${pMin} sessions · lower is better`, chartBox('c-ppace', true))}
+
       ${card(12, 'All teams', 'Every team that started a race in this range · click a name to focus on it, a header to sort',
           '<div class="table-wrap"><table id="t-all"></table></div>',
           '<input id="q" type="search" placeholder="Search team…" style="width:220px">')}
@@ -1014,6 +1120,7 @@
     const byPods = topBy(m, a => a.podiums, 12);
     hbar('c-wins', byWins.map(a => [a.name, a.wins]), byWins.map(a => teamColor(a.name)), v => `${v} wins`, undefined, pickT);
     hbar('c-podiums', byPods.map(a => [a.name, a.podiums]), byPods.map(a => teamColor(a.name)), v => `${v} podiums`, undefined, pickT);
+    qualiCharts(byPoles, qPace, pPace, teamColor, pickT);
     if (!anyPit) empty('c-pit', 'Pit stop data starts in 1994.<br>Pick a range that includes 1994 or later.');
     else if (!pitRows.length) empty('c-pit', 'Not enough pit stops in this range');
     else make('c-pit', {
@@ -1051,6 +1158,7 @@
       { title: 'Drivers', key: 'nDrivers', num: true },
       { title: 'Wins', key: 'wins', num: true },
       { title: 'Podiums', key: 'podiums', num: true },
+      { title: 'Poles', key: 'poles', num: true },
       { title: 'Points', key: 'pts', num: true, fmt: r => fmt(r.pts) },
       { title: 'Titles', key: 'titles', num: true },
       { title: 'Best champ. pos', key: 'best', num: true, fmt: r => numOr(r.best, v => 'P' + v) },
@@ -1082,6 +1190,51 @@
         return o;
       })(),
     });
+  }
+  // Several position series on one chart (P1 at the top), e.g. qualifying vs race.
+  function posLines(id, labels, sets, emptyMsg) {
+    if (!sets.some(s => s.data.some(v => v != null))) return empty(id, emptyMsg);
+    make(id, {
+      type: 'line',
+      data: { labels, datasets: sets.map(s => ({ label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color,
+               borderWidth: 2, borderDash: s.dash || [], pointRadius: labels.length <= 40 ? 3 : 1.5, pointHoverRadius: 5,
+               tension: 0, spanGaps: false, clip: 8 })) },
+      options: (() => {
+        const o = baseOpts({ interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 8 } } });
+        o.plugins.legend.display = true;
+        o.scales.y.reverse = true; o.scales.y.min = 1; o.scales.y.ticks.precision = 0;
+        o.scales.y.ticks.callback = v => Number.isInteger(v) ? 'P' + v : '';
+        o.scales.x.ticks.maxRotation = 45; o.scales.x.ticks.autoSkip = true;
+        o.plugins.tooltip.callbacks = { label: c => c.parsed.y == null ? null
+          : ` ${c.dataset.label}: P${Number.isInteger(c.parsed.y) ? c.parsed.y : c.parsed.y.toFixed(1)}` };
+        return o;
+      })(),
+    });
+  }
+  // Qualifying vs race for a focused driver or team. qualiOf(year, gp) / raceOf(year, gp) give the
+  // position for one race (null if none); races is [{year, gp}] in date order.
+  function qualiVsRace(id, races, qualiOf, raceOf, single) {
+    let labels, q, r;
+    if (single) {
+      labels = races.map(x => x.gp);
+      q = races.map(x => qualiOf(x.year, x.gp));
+      r = races.map(x => raceOf(x.year, x.gp));
+    } else {
+      labels = yearsBetween(new Set(races.map(x => x.year)));
+      const avg = f => labels.map(y => {
+        const v = races.filter(x => x.year === y).map(x => f(x.year, x.gp)).filter(p => p != null);
+        return v.length ? Math.round(v.reduce((s, p) => s + p, 0) / v.length * 10) / 10 : null;
+      });
+      q = avg(qualiOf); r = avg(raceOf);
+    }
+    posLines(id, labels, [
+      { label: 'Qualifying', data: q, color: ENT },
+      { label: 'Race', data: r, color: T.muted, dash: [5, 4] },
+    ], 'No qualifying or race positions in this range');
+  }
+  function sessionChart(id, groups) {
+    hbar(id, groups, ENT, (v, row) => `avg P${v} over ${row[2]} ${row[0].startsWith('Race') ? 'races' : 'sessions'}`,
+         'No session results in this range');
   }
   function vbars(id, labels, sets, unit, emptyMsg = 'No data in this range') {
     if (!labels.length) return empty(id, emptyMsg);
@@ -1190,6 +1343,10 @@
           '<div class="table-wrap short"><table id="f-mates"></table></div>')}
       ${card(4, 'Pit-lane time', `Median seconds from pit entry to exit, ${single ? 'per race' : 'per season'}`, chartBox('f-pit'))}
 
+      ${card(8, 'Qualifying vs race', single ? 'Qualifying position and finishing position in each race · gaps are races without one'
+                                             : 'Average qualifying position and average classified finish, per season', chartBox('f-qvr', true))}
+      ${card(4, 'Position by session', 'Average position in each practice session, qualifying and the race · lower is better', chartBox('f-sessions', true))}
+
       ${card(12, 'Race results', `Every start in ${rangeLabel()} · click a team or teammate to focus on it`,
           '<div class="table-wrap"><table id="f-results"></table></div>')}
     </div>`;
@@ -1213,6 +1370,12 @@
     }
     breakdownChart('f-breakdown', res);
     pitChart('f-pit', PIT.filter(p => p.driver === name && inRange(p.year)), single);
+    {
+      const qPos = new Map(QUALI.filter(q => q.driver === name && inRange(q.year) && Number.isInteger(q.pos)).map(q => [q.year + '|' + q.gp, q.pos]));
+      const rPos = new Map(res.filter(r => isNum(r.pos)).map(r => [r.year + '|' + r.gp, +r.pos]));
+      qualiVsRace('f-qvr', res, (y, gp) => qPos.get(y + '|' + gp) ?? null, (y, gp) => rPos.get(y + '|' + gp) ?? null, single);
+      sessionChart('f-sessions', sessionAverages(r => r.driver === name, inRange, res));
+    }
 
     renderTable($('f-mates'), [
       { title: 'Teammate', key: 'name', fmt: r => link('drivers', r.name) },
@@ -1292,6 +1455,10 @@
           '<div class="table-wrap short"><table id="f-drivers"></table></div>')}
       ${card(4, 'Pit-lane time', `Median seconds from pit entry to exit, ${single ? 'per race' : 'per season'}`, chartBox('f-pit'))}
 
+      ${card(8, 'Qualifying vs race', single ? 'Best qualifying position and best finish of the team’s cars in each race'
+                                             : 'Average best qualifying position and average best classified finish of the team’s cars, per season', chartBox('f-qvr', true))}
+      ${card(4, 'Position by session', 'Average position of the team’s better car in each practice session, qualifying and the race · lower is better', chartBox('f-sessions', true))}
+
       ${card(12, 'Race results', `Every race the team entered in ${rangeLabel()}`,
           '<div class="table-wrap"><table id="f-results"></table></div>')}
     </div>`;
@@ -1315,6 +1482,15 @@
     }
     breakdownChart('f-breakdown', res);
     pitChart('f-pit', PIT.filter(p => p.team === name && inRange(p.year)), single);
+    {
+      const qPos = new Map();
+      for (const q of QUALI) if (q.team === name && inRange(q.year) && Number.isInteger(q.pos)) {
+        const k = q.year + '|' + q.gp; if (!(qPos.get(k) <= q.pos)) qPos.set(k, q.pos);
+      }
+      const rPos = new Map(races.map(x => [x.year + '|' + x.gp, x.best]));
+      qualiVsRace('f-qvr', races, (y, gp) => qPos.get(y + '|' + gp) ?? null, (y, gp) => rPos.get(y + '|' + gp) ?? null, single);
+      sessionChart('f-sessions', sessionAverages(r => r.team === name, inRange, res));
+    }
 
     renderTable($('f-drivers'), [
       { title: 'Driver', key: 'name', fmt: r => link('drivers', r.name) },
