@@ -110,12 +110,75 @@
   .empty-card { text-align: center; padding: 48px 18px; }
   .empty-card p { color: var(--text-secondary); margin: 0 0 14px; }
   footer { color: var(--text-secondary); font-size: 12px; margin-top: 32px; }
+  .range-toggle { display: none; }
+
+  /* ---------- tablets ---------- */
+  @media (max-width: 1000px) {
+    .grid > .kpi { grid-column: span 6 !important; }
+  }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 700px) {
+    body { font-size: 14px; }
+    .bar { padding: 10px 14px; gap: 8px; }
+    header h1 .long, #coverage, .spacer, .divider { display: none; }
+    header h1 { font-size: 20px; }
+    .tabs button { padding: 6px 14px; }
+
+    /* row 1: F1 · tabs · range button; row 2: focus picker */
+    .top { flex-wrap: wrap; }
+    .range-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+                    font-weight: 600; white-space: nowrap; padding: 7px 12px; }
+    .range-toggle::after { content: "▾"; color: var(--text-secondary); font-size: 11px; }
+    .range-toggle[aria-expanded="true"]::after { content: "▴"; }
+    .focus-group { order: 10; flex: 1 1 100%; flex-wrap: wrap; }
+    .focus-group label { display: none; }
+    .focus-group input { flex: 1; width: auto; min-width: 0; }
+
+    /* range controls fold away behind the range button */
+    .range-panel { display: none; padding-top: 0; flex-direction: column; align-items: stretch; gap: 10px; }
+    .range-panel.open { display: flex; }
+    .range-panel > * { min-width: 0; max-width: 100%; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; padding: 6px 14px; }
+    .range-panel .group { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+    .range-panel .group:last-child { grid-template-columns: auto auto minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+    .range-panel .group { grid-template-columns: 4.2em minmax(0, 1fr); }
+    .range-panel select { width: 100%; min-width: 0; }
+
+    /* 16px stops iOS zooming into the field on tap; taller controls are easier to hit */
+    input, select { font-size: 16px; }
+    select, input, button { min-height: 36px; }
+
+    main { padding: 14px 12px 40px; }
+    .range-title { flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
+    .range-title h2 { font-size: 19px; }
+    .grid { gap: 10px; }
+    .card { padding: 12px; border-radius: 10px; }
+    .card-head { flex-wrap: wrap; gap: 0 12px; }
+    .card-head input { width: 100% !important; margin-bottom: 10px; }
+    .kpi .value { font-size: 18px; }
+    .kpi .label, .kpi .detail { font-size: 11px; }
+    .kpi .detail { white-space: normal; }
+    .chart { height: 240px; }
+    .chart.tall { height: 300px; }
+
+    .table-wrap { max-height: 70vh; }
+    .table-wrap.short { max-height: 300px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 6px 7px; }
+    /* keep the name column in view while swiping the table sideways */
+    th:first-child, td:first-child { position: sticky; left: 0; background: var(--surface-1); z-index: 1; }
+    th:first-child { z-index: 3; }
+    th { z-index: 2; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <div class="bar">
-    <h1><span>F1</span> Data Dashboard</h1>
+  <div class="bar top">
+    <h1><span>F1</span><span class="long"> Data Dashboard</span></h1>
     <div class="tabs" role="tablist">
       <button role="tab" data-view="drivers" aria-selected="true">Drivers</button>
       <button role="tab" data-view="teams" aria-selected="false">Teams</button>
@@ -129,8 +192,10 @@
     </div>
     <div class="spacer"></div>
     <div class="sub" id="coverage"></div>
+    <!-- phones only: shows the current range and opens the range controls -->
+    <button class="range-toggle" id="range-toggle" aria-expanded="false" aria-controls="range-panel"></button>
   </div>
-  <div class="bar">
+  <div class="bar range-panel" id="range-panel">
     <div class="chips" id="chips"></div>
     <div class="divider"></div>
     <div class="group">
@@ -324,6 +389,23 @@
 
   function setRange(a, z) { state.from = clampY(a); state.to = clampY(z); render(); }
 
+  // ---- phones: range controls fold behind a button ----
+  const setPanel = open => {
+    $('range-panel').classList.toggle('open', open);
+    $('range-toggle').setAttribute('aria-expanded', String(open));
+  };
+  $('range-toggle').onclick = () => setPanel(!$('range-panel').classList.contains('open'));
+  // A one-tap pick (preset, season, decade) closes the panel; From/To and ‹ › keep it open for fine-tuning.
+  $('chips').addEventListener('click', e => { if (e.target.closest('.chip')) setPanel(false); });
+  $('season').addEventListener('change', () => setPanel(false));
+  $('decade').addEventListener('change', () => setPanel(false));
+  // Scrolling the page tucks the panel away so it doesn't keep covering the content.
+  let panelScrollY = 0;
+  $('range-toggle').addEventListener('click', () => { panelScrollY = scrollY; });
+  addEventListener('scroll', () => {
+    if ($('range-panel').classList.contains('open') && Math.abs(scrollY - panelScrollY) > 80) setPanel(false);
+  }, { passive: true });
+
   // ---- focus picker ----
   const pickFocus = () => {
     const v = fold($('focus').value.trim());
@@ -353,6 +435,7 @@
     document.querySelectorAll('.tabs button').forEach(b =>
       b.setAttribute('aria-selected', String(b.dataset.view === state.view)));
     $('prev').disabled = state.from === FIRST; $('next').disabled = state.to === LAST;
+    $('range-toggle').textContent = state.from === state.to ? `${state.from}` : `${state.from}–${state.to}`;
 
     const f = state.focus[state.view];
     if (listFor !== state.view) {
@@ -398,7 +481,8 @@
   });
   // Clicking a bar focuses that driver/team (when onPick is given).
   const pickable = onPick => !onPick ? {} : {
-    onClick: (e, els, chart) => { if (els.length) onPick(chart.data.labels[els[0].index]); },
+    // deferred: re-rendering destroys this chart, which must not happen while it's still handling the click
+    onClick: (e, els, chart) => { if (els.length) { const n = chart.data.labels[els[0].index]; setTimeout(() => onPick(n)); } },
     onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
   };
   const hbar = (id, rows, color, valFmt, emptyMsg = 'No data in this range', onPick = null) => {
@@ -1029,8 +1113,10 @@
   }
 
   // ================= render =================
+  const phone = matchMedia('(max-width: 700px)');
   function render() {
     T = theme();
+    if (window.Chart) Chart.defaults.font.size = phone.matches ? 11 : 12;
     syncControls(); writeHash(); destroyAll();
     const inRange = y => y >= state.from && y <= state.to;
     const single = state.from === state.to;
@@ -1052,6 +1138,7 @@
   render();
   addEventListener('hashchange', () => { readHash(); render(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  phone.addEventListener('change', render);   // e.g. rotating a phone across the breakpoint
 })();
 </script>
 </body>
