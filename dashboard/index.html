@@ -102,7 +102,38 @@
   .card-head { display: flex; align-items: start; gap: 12px; }
   .card-head > div { flex: 1; }
   .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; }
-  .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
+  .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; } .span-6 { grid-column: span 6; }
+  .lbl-short { display: none; }   /* short button labels, phones only */
+
+  /* ---- head to head ---- */
+  .focus-group.comparing label, .focus-group.comparing input { display: none; }
+  .cmp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .cmp-row input { width: 220px; }
+  .cmp-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 4px 4px 11px; border: 1px solid var(--border);
+              border-radius: 999px; background: var(--surface-2); font-weight: 600; }
+  .cmp-chip button { border: 0; background: none; color: var(--text-secondary); cursor: pointer; padding: 0 6px;
+                     font-size: 17px; line-height: 1; min-height: 0; }
+  .cmp-chip button:hover { color: var(--f1-red); }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  th .swatch { margin-right: 6px; vertical-align: 0; }
+  .cmp-suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .cmp-suggest .sub { margin-right: 4px; }
+  .cmp-suggest button { border: 1px dashed var(--border); background: none; color: var(--text-primary); border-radius: 999px;
+                        padding: 3px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+  .cmp-suggest button:hover { border-color: var(--f1-red); color: var(--f1-red); }
+  table.cmp-table td, table.cmp-table th { text-align: right; white-space: nowrap; }
+  table.cmp-table td:first-child, table.cmp-table th:first-child { text-align: left; color: var(--text-secondary); }
+  table.cmp-table td.best { font-weight: 700; }
+  table.cmp-table td.best::after { content: " ●"; font-size: 8px; vertical-align: 2px; color: var(--f1-red); }
+  .h2h + .h2h { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
+  .h2h-names { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 6px; }
+  .h2h-names span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .h2h-row { display: grid; grid-template-columns: 2.2em 1fr 2.2em; align-items: center; gap: 8px; margin-top: 6px; }
+  .h2h-row .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .h2h-row .r { text-align: right; }
+  .h2h-bar { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--surface-2); gap: 2px; }
+  .h2h-bar i { display: block; height: 100%; }
+  .h2h-label { grid-column: 1 / -1; font-size: 12px; color: var(--text-secondary); margin-top: -2px; }
   @media (max-width: 1000px) { .grid > * { grid-column: span 12 !important; } }
   .kpi .label { color: var(--text-secondary); font-size: 12px; }
   .kpi .value { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; margin-top: 4px;
@@ -233,17 +264,21 @@
     .bar { padding: 10px 14px; gap: 8px; }
     header h1 .long, #coverage, .spacer, .divider { display: none; }
     header h1 { font-size: 20px; }
-    .tabs button { padding: 6px 14px; }
+    .tabs button { padding: 6px 12px; }
 
-    /* row 1: F1 · tabs · range button; row 2: focus picker */
-    .top { flex-wrap: wrap; }
+    /* row 1: F1 · tabs · range button · theme; row 2: focus picker */
+    .top { flex-wrap: wrap; gap: 8px 6px; }
     .range-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
-                    font-weight: 600; white-space: nowrap; padding: 7px 12px; }
+                    font-weight: 600; white-space: nowrap; padding: 7px 10px; }
     .range-toggle::after { content: "▾"; color: var(--text-secondary); font-size: 11px; }
     .range-toggle[aria-expanded="true"]::after { content: "▴"; }
-    .focus-group { order: 10; flex: 1 1 100%; flex-wrap: wrap; }
+    /* row 2: focus picker + theme icon (the icon sits here so row 1 never overflows) */
+    .focus-group { order: 10; flex: 1 1 calc(100% - 46px); min-width: 0; flex-wrap: wrap; }
+    .theme-toggle { order: 11; align-self: flex-start; }
     .focus-group label { display: none; }
-    .focus-group input { flex: 1; width: auto; min-width: 0; }
+    .focus-group input { flex: 1 1 8em; width: auto; min-width: 8em; }
+    .lbl-long { display: none; }
+    .lbl-short { display: inline; }
 
     /* range controls fold away behind the range button */
     .range-panel { display: none; padding-top: 0; flex-direction: column; align-items: stretch; gap: 10px; }
@@ -297,8 +332,9 @@
       <label class="sub" for="focus">Focus</label>
       <input id="focus" list="focus-list" type="search" autocomplete="off">
       <datalist id="focus-list"></datalist>
-      <button id="focus-clear" title="Back to the overview" hidden>✕ Clear</button>
-      <button id="career" title="Set the range to this driver's or team's whole career" hidden>Career span</button>
+      <button id="focus-clear" title="Back to the overview" aria-label="Clear focus" hidden>✕<span class="lbl-long"> Clear</span></button>
+      <button id="career" title="Set the range to this driver's or team's whole career" hidden><span class="lbl-long">Career span</span><span class="lbl-short">Career</span></button>
+      <button id="cmp-btn" title="Compare drivers or teams side by side"></button>
     </div>
     <div class="spacer"></div>
     <div class="sub" id="coverage"></div>
@@ -482,7 +518,9 @@
 
   // ================= state =================
   // focus is kept per view, so switching tabs and back keeps what you were looking at
-  const state = { view: 'drivers', from: LAST, to: LAST, focus: { drivers: null, teams: null } };
+  // cmp: the head-to-head list per view (null = not comparing). URL: #drivers/2024/vs/Name%201,Name%202
+  const CMP_MAX = 4;
+  const state = { view: 'drivers', from: LAST, to: LAST, focus: { drivers: null, teams: null }, cmp: { drivers: null, teams: null } };
   const readHash = () => {
     const m = location.hash.match(/^#(drivers|teams)(?:\/(\d{4})(?:-(\d{4}))?)?(?:\/(.+))?$/);
     if (!m) return;
@@ -491,14 +529,24 @@
       const a = clampY(+m[2]), b = clampY(+(m[3] || m[2]));
       state.from = Math.min(a, b); state.to = Math.max(a, b);
     }
-    const f = m[4] ? decodeURIComponent(m[4]) : null;
-    state.focus[state.view] = f && span[state.view].has(f) ? f : null;
+    const rest = m[4] || '';
+    if (rest === 'vs' || rest.startsWith('vs/')) {
+      const list = rest.slice(3).split(',').filter(Boolean).map(decodeURIComponent).filter(n => span[state.view].has(n));
+      state.cmp[state.view] = [...new Set(list)].slice(0, CMP_MAX);
+      state.focus[state.view] = null;
+    } else {
+      const f = rest ? decodeURIComponent(rest) : null;
+      state.cmp[state.view] = null;
+      state.focus[state.view] = f && span[state.view].has(f) ? f : null;
+    }
   };
   const clampY = y => Math.max(FIRST, Math.min(LAST, y));
   const writeHash = () => {
     const r = state.from === state.to ? `${state.from}` : `${state.from}-${state.to}`;
-    const f = state.focus[state.view];
-    history.replaceState(null, '', `#${state.view}/${r}${f ? '/' + encodeURIComponent(f) : ''}`);
+    const f = state.focus[state.view], c = state.cmp[state.view];
+    const tail = c ? '/vs' + (c.length ? '/' + c.map(encodeURIComponent).join(',') : '')
+                   : f ? '/' + encodeURIComponent(f) : '';
+    history.replaceState(null, '', `#${state.view}/${r}${tail}`);
   };
   const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const link = (view, name) => `<a href="#" class="link" data-fv="${view}" data-fn="${esc(name)}">${esc(name)}</a>`;
@@ -554,7 +602,7 @@
 
   function setFocus(view, name, source) {
     transition(() => {
-      state.view = view; state.focus[view] = name;
+      state.view = view; state.focus[view] = name; state.cmp[view] = null;
       render(); scrollTo({ top: 0, behavior: 'instant' });
     }, source);
   }
@@ -609,7 +657,7 @@
     e.preventDefault();
     setPanel(false);
     transition(() => {
-      Object.assign(state, { view: 'drivers', from: LAST, to: LAST, focus: { drivers: null, teams: null } });
+      Object.assign(state, { view: 'drivers', from: LAST, to: LAST, focus: { drivers: null, teams: null }, cmp: { drivers: null, teams: null } });
       render(); scrollTo({ top: 0, behavior: 'instant' });
     });
   };
@@ -632,14 +680,25 @@
   }, { passive: true });
 
   // ---- focus picker ----
-  const pickFocus = () => {
-    const v = fold($('focus').value.trim());
-    if (!v) { if (state.focus[state.view]) { state.focus[state.view] = null; render(); } return; }
-    const list = names[state.view];
-    const hit = list.find(n => fold(n) === v)
+  // Exact name (ignoring accents and case), else the only name containing the text.
+  const findName = (view, text) => {
+    const v = fold(String(text).trim()); if (!v) return null;
+    const list = names[view];
+    return list.find(n => fold(n) === v)
       || (() => { const c = list.filter(n => fold(n).includes(v)); return c.length === 1 ? c[0] : null; })();
+  };
+  const pickFocus = () => {
+    if (!$('focus').value.trim()) { if (state.focus[state.view]) { state.focus[state.view] = null; render(); } return; }
+    const hit = findName(state.view, $('focus').value);
     if (hit && hit !== state.focus[state.view]) transition(() => { state.focus[state.view] = hit; render(); });
   };
+  // Head to head: start from the focused driver/team (if any); the same button leaves again.
+  $('cmp-btn').onclick = () => transition(() => {
+    const v = state.view;
+    if (state.cmp[v]) state.cmp[v] = null;
+    else { state.cmp[v] = state.focus[v] ? [state.focus[v]] : []; state.focus[v] = null; }
+    render(); scrollTo({ top: 0, behavior: 'instant' });
+  });
   $('focus').addEventListener('change', pickFocus);
   $('focus').addEventListener('keydown', e => { if (e.key === 'Enter') pickFocus(); if (e.key === 'Escape') { $('focus').value = ''; pickFocus(); } });
   $('focus-clear').onclick = () => transition(() => { state.focus[state.view] = null; render(); });
@@ -660,7 +719,9 @@
     document.querySelectorAll('.tabs button').forEach(b =>
       b.setAttribute('aria-selected', String(b.dataset.view === state.view)));
     $('prev').disabled = state.from === FIRST; $('next').disabled = state.to === LAST;
-    $('range-toggle').textContent = state.from === state.to ? `${state.from}` : `${state.from}–${state.to}`;
+    // phones only, so keep it short: "2014–26"
+    $('range-toggle').textContent = state.from === state.to ? `${state.from}`
+      : `${state.from}–${String(state.from).slice(0, 2) === String(state.to).slice(0, 2) ? String(state.to).slice(2) : state.to}`;
 
     const f = state.focus[state.view];
     if (listFor !== state.view) {
@@ -672,6 +733,12 @@
     $('focus-group').classList.toggle('active', !!f);
     $('focus-clear').hidden = !f; $('career').hidden = !f;
     if (f) { const s = span[state.view].get(f); $('career').title = `Show ${s[0]}–${s[1]}`; }
+    const comparing = !!state.cmp[state.view];
+    $('focus-group').classList.toggle('comparing', comparing);
+    $('cmp-btn').innerHTML = comparing ? '✕<span class="lbl-long"> Exit head to head</span><span class="lbl-short"> Exit H2H</span>'
+                                       : '<span class="lbl-long">Head to head</span><span class="lbl-short">H2H</span>';
+    $('cmp-btn').setAttribute('aria-label', comparing ? 'Exit head to head' : 'Head to head');
+    $('cmp-btn').setAttribute('aria-pressed', String(comparing));
   }
 
   // ================= charts =================
@@ -1510,6 +1577,200 @@
     ], races, { sortKey: 'date', dir: -1 });
   }
 
+  // ================= Head to head =================
+  // Everything the comparison needs about one driver or team in the range. For a team, per-race
+  // positions are its better car's.
+  function cmpStats(view, name, inRange) {
+    const isD = view === 'drivers';
+    const match = r => (isD ? r.driver : r.team) === name;
+    const res = RES.filter(r => match(r) && inRange(r.year));
+    const race = new Map();   // "year|gp" → { year, gp, date, pos (best classified), pts }
+    for (const r of res) {
+      const k = r.year + '|' + r.gp;
+      let x = race.get(k); if (!x) race.set(k, x = { year: r.year, gp: r.gp, date: r.date, pos: null, pts: 0 });
+      x.pts += r.pts;
+      if (isNum(r.pos) && (x.pos == null || +r.pos < x.pos)) x.pos = +r.pos;
+    }
+    const champ = new Map();  // year → championship standings row
+    if (isD) {
+      for (const d of DS) if (d.driver === name && inRange(d.year) && isNum(d.pos)) champ.set(d.year, d);
+    } else {
+      for (const c of CS) if (c.teamN === name && inRange(c.year) && isNum(c.pos)) {
+        const cur = champ.get(c.year); if (!cur || +c.pos < +cur.pos) champ.set(c.year, c);
+      }
+    }
+    const qPos = new Map(), qGap = new Map();   // "year|gp" → qualifying position / gap to the fastest lap
+    for (const q of QUALI) if (match(q) && inRange(q.year)) {
+      const k = q.year + '|' + q.gp;
+      if (Number.isInteger(q.pos) && !(qPos.get(k) <= q.pos)) qPos.set(k, q.pos);
+      if (q.gap != null && !(qGap.get(k) <= q.gap)) qGap.set(k, q.gap);
+    }
+    const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+    const races = [...race.values()];
+    const champs = [...champ.values()];
+    const ds = isD ? DS.filter(d => d.driver === name && inRange(d.year)) : [];
+    return {
+      name, race, champ, qPos, qGap,
+      seasons: new Set(res.map(r => r.year)).size,
+      races: race.size,
+      wins: races.filter(x => x.pos === 1).length,
+      podiums: res.filter(r => isNum(r.pos) && +r.pos <= 3).length,
+      poles: [...qPos.values()].filter(p => p === 1).length,
+      points: isD && ds.length ? sum(ds, d => d.pts) : sum(res, r => r.pts),
+      titles: champs.filter(isChamp).length,
+      bestChamp: champs.length ? Math.min(...champs.map(c => +c.pos)) : null,
+      avgFinish: avg(races.map(x => x.pos).filter(p => p != null)),
+      avgQuali: avg([...qPos.values()]),
+      qPace: qGap.size ? median([...qGap.values()]) : null,
+      finishRate: res.length ? pct(res.filter(r => isNum(r.pos)).length, res.length) : null,
+      sessions: sessionAverages(match, inRange, res),
+    };
+  }
+
+  // Who to offer next: a picked driver's teammates in this range, then the range's top scorers.
+  function cmpSuggestions(view, list, inRange) {
+    const have = new Set(list), pool = [];
+    if (view === 'drivers' && list.length) {
+      const mates = new Map();
+      for (const n of list) for (const r of RES) if (r.driver === n && inRange(r.year))
+        for (const m of byRaceTeam.get(`${r.year}|${r.gp}|${r.team}`) || []) if (!have.has(m.driver)) inc(mates, m.driver);
+      pool.push(...[...mates].sort((a, b) => b[1] - a[1]).map(x => x[0]));
+    }
+    const pts = new Map();
+    for (const r of RES) if (inRange(r.year)) inc(pts, view === 'drivers' ? r.driver : r.team, r.pts);
+    for (const [n] of [...pts].sort((a, b) => b[1] - a[1])) if (!have.has(n) && !pool.includes(n)) pool.push(n);
+    return pool.slice(0, 5);
+  }
+
+  function renderCompare(view, list, inRange, single) {
+    const isD = view === 'drivers', noun = isD ? 'driver' : 'team';
+    const C = list.map((_, i) => T.series[i]);    // colour follows the pick order, so teammates differ
+    const sugg = list.length < CMP_MAX ? cmpSuggestions(view, list, inRange) : [];
+    const picker = `<div class="card span-12">
+      <div class="cmp-row">
+        ${list.map((n, i) => `<span class="cmp-chip"><span class="swatch" style="background:${C[i]}"></span>${link(view, n)}<button data-rm="${i}" title="Remove" aria-label="Remove ${esc(n)}">×</button></span>`).join('')}
+        ${list.length < CMP_MAX ? `<input id="cmp-add" list="focus-list" type="search" autocomplete="off" placeholder="Add a ${noun}…" aria-label="Add a ${noun} to compare">` : ''}
+      </div>
+      ${sugg.length ? `<div class="cmp-suggest"><span class="sub">Suggestions</span>${sugg.map(n => `<button data-add="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>` : ''}
+      <p class="note" style="margin:12px 0 0">Compare up to ${CMP_MAX} ${noun}s over ${rangeLabel()} · click a name to see it on its own</p>
+    </div>`;
+    const wire = () => {
+      const setList = l => { state.cmp[view] = l; render(); };
+      $('view').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => setList(list.filter((_, i) => i !== +b.dataset.rm)));
+      $('view').querySelectorAll('[data-add]').forEach(b => b.onclick = () => setList([...list, b.dataset.add]));
+      const inp = $('cmp-add');
+      if (!inp) return;
+      const add = () => {
+        const n = findName(view, inp.value);
+        if (n && !state.cmp[view].includes(n)) { setList([...state.cmp[view], n]); $('cmp-add')?.focus(); }
+      };
+      inp.addEventListener('change', add);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+    };
+
+    if (list.length < 2) {
+      $('view').innerHTML = `<div class="grid">${picker}
+        <div class="card span-12 empty-card"><p>${list.length ? `Add at least one more ${noun}` : `Add two to four ${noun}s`} to compare them head to head.</p></div></div>`;
+      return wire();
+    }
+
+    const S = list.map(n => cmpStats(view, n, inRange));
+    // ---- stats table: best value in each row marked ----
+    const ROWS = [
+      ['Seasons', s => s.seasons],
+      [isD ? 'Starts' : 'Races', s => s.races],
+      ['Wins', s => s.wins, 'hi'],
+      ['Podiums', s => s.podiums, 'hi'],
+      ['Pole positions', s => s.poles, 'hi'],
+      ['Points', s => s.points, 'hi', fmt],
+      [isD ? 'Drivers’ titles' : 'Constructors’ titles', s => s.titles, 'hi'],
+      ['Best championship finish', s => s.bestChamp, 'lo', v => 'P' + v],
+      ['Win rate', s => s.races ? pct(s.wins, s.races) : null, 'hi', v => v + '%'],
+      [isD ? 'Average finish' : 'Average best finish', s => s.avgFinish, 'lo', v => 'P' + v.toFixed(1)],
+      [isD ? 'Average qualifying' : 'Average best qualifying', s => s.avgQuali, 'lo', v => 'P' + v.toFixed(1)],
+      ['Qualifying pace', s => s.qPace, 'lo', gapFmt],
+      [isD ? 'Finish rate' : 'Cars classified', s => s.finishRate, 'hi', v => v + '%'],
+    ];
+    const tableRows = ROWS.map(([label, get, better, f = v => v]) => {
+      const vals = S.map(get);
+      const known = vals.filter(v => v != null);
+      const best = better && known.length > 1 && new Set(known).size > 1
+        ? (better === 'hi' ? Math.max(...known) : Math.min(...known)) : null;
+      return `<tr><td>${label}</td>${vals.map(v => `<td${v != null && v === best ? ' class="best"' : ''}>${v == null ? '<span class="muted">–</span>' : f(v)}</td>`).join('')}</tr>`;
+    }).join('');
+
+    // ---- pairwise battles: races both took part in, and qualifying sessions both were classified in ----
+    const bar = (a, b, ca, cb) => {
+      const t = a + b;
+      return `<div class="h2h-bar">${t ? `<i style="width:${a / t * 100}%;background:${ca}"></i><i style="width:${b / t * 100}%;background:${cb}"></i>` : ''}</div>`;
+    };
+    const battles = [];
+    for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
+      const a = S[i], b = S[j];
+      let n = 0, ra = 0, rb = 0, qn = 0, qa = 0, qb = 0;
+      for (const [k, x] of a.race) {
+        const y = b.race.get(k); if (!y) continue;
+        n++;
+        const pa = x.pos ?? Infinity, pb = y.pos ?? Infinity;
+        if (pa < pb) ra++; else if (pb < pa) rb++;
+      }
+      for (const [k, p] of a.qPos) {
+        const q = b.qPos.get(k); if (q == null) continue;
+        qn++; if (p < q) qa++; else if (q < p) qb++;
+      }
+      battles.push(`<div class="h2h">
+        <div class="h2h-names"><span><span class="swatch" style="background:${C[i]}"></span>${esc(a.name)}</span><span>${esc(b.name)}<span class="swatch" style="background:${C[j]}"></span></span></div>
+        ${n ? `<div class="h2h-row"><span class="v">${ra}</span>${bar(ra, rb, C[i], C[j])}<span class="v r">${rb}</span>
+                 <span class="h2h-label">Finished ahead · ${n} race${n === 1 ? '' : 's'} together</span></div>`
+            : `<p class="note" style="margin:0">Never in the same race in ${rangeLabel()}</p>`}
+        ${qn ? `<div class="h2h-row"><span class="v">${qa}</span>${bar(qa, qb, C[i], C[j])}<span class="v r">${qb}</span>
+                  <span class="h2h-label">Qualified ahead · ${qn} session${qn === 1 ? '' : 's'}</span></div>` : ''}
+      </div>`);
+    }
+
+    $('view').innerHTML = `<div class="grid">${picker}
+      ${card(8, 'Side by side', `${rangeLabel()} · ● marks the best in each row`,
+          `<div class="table-wrap"><table class="cmp-table"><thead><tr><th></th>${S.map((s, i) =>
+            `<th><span class="swatch" style="background:${C[i]}"></span>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${tableRows}</tbody></table></div>`)}
+      ${card(4, 'Head-to-head battles', isD ? 'Who finished and qualified ahead when they met (a DNF counts as behind)'
+                                            : 'Better car of each team when they met (a DNF counts as behind)', battles.join(''))}
+
+      ${card(8, single ? 'Points race' : 'Championship position by season',
+          single ? 'Cumulative points after each race' : (isD ? 'Final position in the drivers’ championship' : 'Final position in the constructors’ championship (awarded from 1958)'),
+          chartBox('cmp-a', true))}
+      ${card(4, 'Position by session', 'Average position in each practice session, qualifying and the race · lower is better', chartBox('cmp-d', true))}
+
+      ${card(6, single ? 'Race by race' : 'Wins per season', single ? 'Finishing position in each race · gaps are races without a classified finish' : 'Race victories each season', chartBox('cmp-b'))}
+      ${card(6, single ? 'Qualifying by race' : 'Qualifying pace by season',
+          single ? 'Qualifying position in each race' : 'Median gap to the fastest lap of each qualifying · lower is better', chartBox('cmp-c'))}
+    </div>`;
+    wire();
+
+    const sets = f => S.map((s, i) => ({ label: s.name, data: f(s), color: C[i] }));
+    if (single) {
+      const k = gp => state.from + '|' + gp;
+      const order = R.filter(r => r.year === state.from).sort((a, b) => a.date.localeCompare(b.date)).map(r => r.gp);
+      multiLine('cmp-a', order, S.map(s => { let t = 0; return { label: s.name, data: order.map(gp => (t += s.race.get(k(gp))?.pts || 0)) }; }), 'pts');
+      posLines('cmp-b', order, sets(s => order.map(gp => s.race.get(k(gp))?.pos ?? null)), 'No classified finishes');
+      posLines('cmp-c', order, sets(s => order.map(gp => s.qPos.get(k(gp)) ?? null)), 'No qualifying results this season');
+    } else {
+      const ys = years.filter(inRange);
+      posLines('cmp-a', ys, sets(s => ys.map(y => s.champ.has(y) ? +s.champ.get(y).pos : null)),
+               isD ? 'No championship results in this range' : 'No constructors’ championship results in this range (awarded from 1958)');
+      vbars('cmp-b', ys, sets(s => ys.map(y => { let w = 0; for (const x of s.race.values()) if (x.year === y && x.pos === 1) w++; return w; })), 'wins');
+      const pace = S.map(s => ({ label: s.name, data: ys.map(y => {
+        const g = []; for (const [key, v] of s.qGap) if (+key.slice(0, 4) === y) g.push(v);
+        return g.length ? Math.round(median(g) * 100) / 100 : null;
+      }) }));
+      if (pace.some(p => p.data.some(v => v != null))) multiLine('cmp-c', ys, pace, '%');
+      else empty('cmp-c', `Qualifying lap times start in ${QUALI_FROM}.`);
+    }
+    const SESS = ['Practice 1', 'Practice 2', 'Practice 3', 'Practice 4', 'Qualifying', 'Race (classified)']
+      .filter(l => S.some(s => s.sessions.some(g => g[0] === l)));
+    vbars('cmp-d', SESS.map(l => l.replace('Practice ', 'FP').replace(' (classified)', '')),
+          sets(s => SESS.map(l => s.sessions.find(g => g[0] === l)?.[1] ?? null)), 'avg position', 'No session results in this range');
+  }
+
   // ================= render =================
   const phone = matchMedia('(max-width: 700px)');
   const F1_RED = '#E10600';
@@ -1536,9 +1797,13 @@
     const inRange = y => y >= state.from && y <= state.to;
     const single = state.from === state.to;
     const nRaces = R.filter(r => inRange(r.year)).length;
-    const f = state.focus[state.view];
+    const f = state.focus[state.view], cmp = state.cmp[state.view];
     const range = single ? `${state.from} season` : `${state.from}–${state.to}`;
-    if (f) {
+    if (cmp) {
+      $('range-title').textContent = 'Head to head';
+      $('range-sub').textContent = `${state.view === 'drivers' ? 'Drivers' : 'Teams'} · ${range}`;
+      renderCompare(state.view, cmp, inRange, single);
+    } else if (f) {
       $('range-title').textContent = f;
       $('range-sub').textContent = `${state.view === 'drivers' ? 'Driver' : 'Team'} · ${range}`;
       (state.view === 'drivers' ? renderDriverFocus : renderTeamFocus)(f, inRange, single);
