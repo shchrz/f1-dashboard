@@ -25381,16 +25381,16 @@ NC,27,Nico Hulkenberg,Kick Sauber Ferrari,6.0,DNF,0.0,2025,Qatar,Race-Result,HUL
 4,44,Lewis Hamilton,Ferrari,58.0,+16.144s,12.0,2026,Australia,Race-Result,HAM
 5,1,Lando Norris,McLaren Mercedes,58.0,+51.741s,10.0,2026,Australia,Race-Result,NOR
 6,3,Max Verstappen,Red Bull Racing Ford,58.0,+54.617s,8.0,2026,Australia,Race-Result,VER
-7,87,Oliver Bearman,Haas Ferrari,57.0,+4.593s,6.0,2026,Australia,Race-Result,BEA
-8,41,Arvid Lindblad,Racing Bulls Ford,57.0,+11.816s,4.0,2026,Australia,Race-Result,LIN
-9,5,Gabriel Bortoleto,Audi,57.0,+12.775s,2.0,2026,Australia,Race-Result,BOR
-10,10,Pierre Gasly,Alpine Mercedes,57.0,+29.027s,1.0,2026,Australia,Race-Result,GAS
-11,31,Esteban Ocon,Haas Ferrari,57.0,+29.850s,0.0,2026,Australia,Race-Result,OCO
-12,23,Alexander Albon,Williams Mercedes,57.0,+56.075s,0.0,2026,Australia,Race-Result,ALB
-13,30,Liam Lawson,Racing Bulls Ford,57.0,+57.173s,0.0,2026,Australia,Race-Result,LAW
-14,43,Franco Colapinto,Alpine Mercedes,56.0,+8.487s,0.0,2026,Australia,Race-Result,COL
-15,55,Carlos Sainz,Williams Mercedes,56.0,+36.886s,0.0,2026,Australia,Race-Result,SAI
-16,11,Sergio Perez,Cadillac Ferrari,55.0,+7.850s,0.0,2026,Australia,Race-Result,PER
+7,87,Oliver Bearman,Haas Ferrari,57.0,+1 lap,6.0,2026,Australia,Race-Result,BEA
+8,41,Arvid Lindblad,Racing Bulls Ford,57.0,+1 lap,4.0,2026,Australia,Race-Result,LIN
+9,5,Gabriel Bortoleto,Audi,57.0,+1 lap,2.0,2026,Australia,Race-Result,BOR
+10,10,Pierre Gasly,Alpine Mercedes,57.0,+1 lap,1.0,2026,Australia,Race-Result,GAS
+11,31,Esteban Ocon,Haas Ferrari,57.0,+1 lap,0.0,2026,Australia,Race-Result,OCO
+12,23,Alexander Albon,Williams Mercedes,57.0,+1 lap,0.0,2026,Australia,Race-Result,ALB
+13,30,Liam Lawson,Racing Bulls Ford,57.0,+1 lap,0.0,2026,Australia,Race-Result,LAW
+14,43,Franco Colapinto,Alpine Mercedes,56.0,+2 laps,0.0,2026,Australia,Race-Result,COL
+15,55,Carlos Sainz,Williams Mercedes,56.0,+2 laps,0.0,2026,Australia,Race-Result,SAI
+16,11,Sergio Perez,Cadillac Ferrari,55.0,+3 laps,0.0,2026,Australia,Race-Result,PER
 NC,18,Lance Stroll,Aston Martin Aramco Honda,43.0,DNF,0.0,2026,Australia,Race-Result,STR
 NC,14,Fernando Alonso,Aston Martin Aramco Honda,21.0,DNF,0.0,2026,Australia,Race-Result,ALO
 NC,77,Valtteri Bottas,Cadillac Ferrari,15.0,DNF,0.0,2026,Australia,Race-Result,BOT
@@ -25405,13 +25405,13 @@ NC,27,Nico Hulkenberg,Audi,0.0,DNS,0.0,2026,Australia,Race-Result,HUL
 6,10,Pierre Gasly,Alpine Mercedes,56.0,+59.647s,8.0,2026,China,Race-Result,GAS
 7,30,Liam Lawson,Racing Bulls Ford,56.0,+80.588s,6.0,2026,China,Race-Result,LAW
 8,6,Isack Hadjar,Red Bull Racing Ford,56.0,+87.247s,4.0,2026,China,Race-Result,HAD
-9,55,Carlos Sainz,Williams Mercedes,55.0,+11.673s,2.0,2026,China,Race-Result,SAI
-10,43,Franco Colapinto,Alpine Mercedes,55.0,+12.403s,1.0,2026,China,Race-Result,COL
-11,27,Nico Hulkenberg,Audi,55.0,+21.109s,0.0,2026,China,Race-Result,HUL
-12,41,Arvid Lindblad,Racing Bulls Ford,55.0,+22.828s,0.0,2026,China,Race-Result,LIN
-13,77,Valtteri Bottas,Cadillac Ferrari,55.0,+56.158s,0.0,2026,China,Race-Result,BOT
-14,31,Esteban Ocon,Haas Ferrari,55.0,+66.256s,0.0,2026,China,Race-Result,OCO
-15,11,Sergio Perez,Cadillac Ferrari,55.0,+74.641s,0.0,2026,China,Race-Result,PER
+9,55,Carlos Sainz,Williams Mercedes,55.0,+1 lap,2.0,2026,China,Race-Result,SAI
+10,43,Franco Colapinto,Alpine Mercedes,55.0,+1 lap,1.0,2026,China,Race-Result,COL
+11,27,Nico Hulkenberg,Audi,55.0,+1 lap,0.0,2026,China,Race-Result,HUL
+12,41,Arvid Lindblad,Racing Bulls Ford,55.0,+1 lap,0.0,2026,China,Race-Result,LIN
+13,77,Valtteri Bottas,Cadillac Ferrari,55.0,+1 lap,0.0,2026,China,Race-Result,BOT
+14,31,Esteban Ocon,Haas Ferrari,55.0,+1 lap,0.0,2026,China,Race-Result,OCO
+15,11,Sergio Perez,Cadillac Ferrari,55.0,+1 lap,0.0,2026,China,Race-Result,PER
 NC,3,Max Verstappen,Red Bull Racing Ford,45.0,DNF,0.0,2026,China,Race-Result,VER
 NC,14,Fernando Alonso,Aston Martin Aramco Honda,32.0,DNF,0.0,2026,China,Race-Result,ALO
 NC,18,Lance Stroll,Aston Martin Aramco Honda,9.0,DNF,0.0,2026,China,Race-Result,STR
@@ -25436,9 +25436,9 @@ NC,23,Alexander Albon,Williams Mercedes,0.0,DNS,0.0,2026,China,Race-Result,ALB
 15,55,Carlos Sainz,Williams Mercedes,53.0,+65.008s,0.0,2026,Japan,Race-Result,SAI
 16,43,Franco Colapinto,Alpine Mercedes,53.0,+65.773s,0.0,2026,Japan,Race-Result,COL
 17,11,Sergio Perez,Cadillac Ferrari,53.0,+92.453s,0.0,2026,Japan,Race-Result,PER
-18,14,Fernando Alonso,Aston Martin Aramco Honda,52.0,+26.548s,0.0,2026,Japan,Race-Result,ALO
-19,77,Valtteri Bottas,Cadillac Ferrari,52.0,+42.621s,0.0,2026,Japan,Race-Result,BOT
-20,23,Alexander Albon,Williams Mercedes,51.0,+5.067s,0.0,2026,Japan,Race-Result,ALB
+18,14,Fernando Alonso,Aston Martin Aramco Honda,52.0,+1 lap,0.0,2026,Japan,Race-Result,ALO
+19,77,Valtteri Bottas,Cadillac Ferrari,52.0,+1 lap,0.0,2026,Japan,Race-Result,BOT
+20,23,Alexander Albon,Williams Mercedes,51.0,+2 laps,0.0,2026,Japan,Race-Result,ALB
 NC,18,Lance Stroll,Aston Martin Aramco Honda,30.0,DNF,0.0,2026,Japan,Race-Result,STR
 NC,87,Oliver Bearman,Haas Ferrari,20.0,DNF,0.0,2026,Japan,Race-Result,BEA
 1,12,Andrea Kimi Antonelli,Mercedes,57.0,1:33:19.273,25.0,2026,Miami,Race-Result,ANT
@@ -25451,14 +25451,14 @@ NC,87,Oliver Bearman,Haas Ferrari,20.0,DNF,0.0,2026,Japan,Race-Result,BEA
 8,16,Charles Leclerc,Ferrari,57.0,+64.245s,4.0,2026,Miami,Race-Result,LEC
 9,55,Carlos Sainz,Williams Mercedes,57.0,+82.072s,2.0,2026,Miami,Race-Result,SAI
 10,23,Alexander Albon,Williams Mercedes,57.0,+90.972s,1.0,2026,Miami,Race-Result,ALB
-11,87,Oliver Bearman,Haas Ferrari,56.0,+6.400s,0.0,2026,Miami,Race-Result,BEA
-12,5,Gabriel Bortoleto,Audi,56.0,+9.353s,0.0,2026,Miami,Race-Result,BOR
-13,31,Esteban Ocon,Haas Ferrari,56.0,+13.873s,0.0,2026,Miami,Race-Result,OCO
-14,41,Arvid Lindblad,Racing Bulls Ford,56.0,+44.781s,0.0,2026,Miami,Race-Result,LIN
-15,14,Fernando Alonso,Aston Martin Aramco Honda,56.0,+74.964s,0.0,2026,Miami,Race-Result,ALO
-16,11,Sergio Perez,Cadillac Ferrari,56.0,+77.513s,0.0,2026,Miami,Race-Result,PER
-17,18,Lance Stroll,Aston Martin Aramco Honda,56.0,+82.631s,0.0,2026,Miami,Race-Result,STR
-18,77,Valtteri Bottas,Cadillac Ferrari,55.0,+68.255s,0.0,2026,Miami,Race-Result,BOT
+11,87,Oliver Bearman,Haas Ferrari,56.0,+1 lap,0.0,2026,Miami,Race-Result,BEA
+12,5,Gabriel Bortoleto,Audi,56.0,+1 lap,0.0,2026,Miami,Race-Result,BOR
+13,31,Esteban Ocon,Haas Ferrari,56.0,+1 lap,0.0,2026,Miami,Race-Result,OCO
+14,41,Arvid Lindblad,Racing Bulls Ford,56.0,+1 lap,0.0,2026,Miami,Race-Result,LIN
+15,14,Fernando Alonso,Aston Martin Aramco Honda,56.0,+1 lap,0.0,2026,Miami,Race-Result,ALO
+16,11,Sergio Perez,Cadillac Ferrari,56.0,+1 lap,0.0,2026,Miami,Race-Result,PER
+17,18,Lance Stroll,Aston Martin Aramco Honda,56.0,+1 lap,0.0,2026,Miami,Race-Result,STR
+18,77,Valtteri Bottas,Cadillac Ferrari,55.0,+2 laps,0.0,2026,Miami,Race-Result,BOT
 NC,27,Nico Hulkenberg,Audi,7.0,DNF,0.0,2026,Miami,Race-Result,HUL
 NC,30,Liam Lawson,Racing Bulls Ford,6.0,DNF,0.0,2026,Miami,Race-Result,LAW
 NC,10,Pierre Gasly,Alpine Mercedes,4.0,DNF,0.0,2026,Miami,Race-Result,GAS
@@ -25467,18 +25467,18 @@ NC,6,Isack Hadjar,Red Bull Racing Ford,4.0,DNF,0.0,2026,Miami,Race-Result,HAD
 2,44,Lewis Hamilton,Ferrari,68.0,+10.768s,18.0,2026,Canada,Race-Result,HAM
 3,3,Max Verstappen,Red Bull Racing Ford,68.0,+11.276s,15.0,2026,Canada,Race-Result,VER
 4,16,Charles Leclerc,Ferrari,68.0,+44.151s,12.0,2026,Canada,Race-Result,LEC
-5,6,Isack Hadjar,Red Bull Racing Ford,67.0,+5.033s,10.0,2026,Canada,Race-Result,HAD
-6,43,Franco Colapinto,Alpine Mercedes,67.0,+19.510s,8.0,2026,Canada,Race-Result,COL
-7,30,Liam Lawson,Racing Bulls Ford,67.0,+34.235s,6.0,2026,Canada,Race-Result,LAW
-8,10,Pierre Gasly,Alpine Mercedes,67.0,+34.572s,4.0,2026,Canada,Race-Result,GAS
-9,55,Carlos Sainz,Williams Mercedes,67.0,+58.014s,2.0,2026,Canada,Race-Result,SAI
-10,87,Oliver Bearman,Haas Ferrari,67.0,+59.049s,1.0,2026,Canada,Race-Result,BEA
-11,81,Oscar Piastri,McLaren Mercedes,66.0,+12.699s,0.0,2026,Canada,Race-Result,PIA
-12,27,Nico Hulkenberg,Audi,66.0,+14.182s,0.0,2026,Canada,Race-Result,HUL
-13,5,Gabriel Bortoleto,Audi,66.0,+21.156s,0.0,2026,Canada,Race-Result,BOR
-14,31,Esteban Ocon,Haas Ferrari,66.0,+68.635s,0.0,2026,Canada,Race-Result,OCO
-15,18,Lance Stroll,Aston Martin Aramco Honda,64.0,+18.397s,0.0,2026,Canada,Race-Result,STR
-16,77,Valtteri Bottas,Cadillac Ferrari,64.0,+53.390s,0.0,2026,Canada,Race-Result,BOT
+5,6,Isack Hadjar,Red Bull Racing Ford,67.0,+1 lap,10.0,2026,Canada,Race-Result,HAD
+6,43,Franco Colapinto,Alpine Mercedes,67.0,+1 lap,8.0,2026,Canada,Race-Result,COL
+7,30,Liam Lawson,Racing Bulls Ford,67.0,+1 lap,6.0,2026,Canada,Race-Result,LAW
+8,10,Pierre Gasly,Alpine Mercedes,67.0,+1 lap,4.0,2026,Canada,Race-Result,GAS
+9,55,Carlos Sainz,Williams Mercedes,67.0,+1 lap,2.0,2026,Canada,Race-Result,SAI
+10,87,Oliver Bearman,Haas Ferrari,67.0,+1 lap,1.0,2026,Canada,Race-Result,BEA
+11,81,Oscar Piastri,McLaren Mercedes,66.0,+2 laps,0.0,2026,Canada,Race-Result,PIA
+12,27,Nico Hulkenberg,Audi,66.0,+2 laps,0.0,2026,Canada,Race-Result,HUL
+13,5,Gabriel Bortoleto,Audi,66.0,+2 laps,0.0,2026,Canada,Race-Result,BOR
+14,31,Esteban Ocon,Haas Ferrari,66.0,+2 laps,0.0,2026,Canada,Race-Result,OCO
+15,18,Lance Stroll,Aston Martin Aramco Honda,64.0,+4 laps,0.0,2026,Canada,Race-Result,STR
+16,77,Valtteri Bottas,Cadillac Ferrari,64.0,+4 laps,0.0,2026,Canada,Race-Result,BOT
 NC,11,Sergio Perez,Cadillac Ferrari,39.0,DNF,0.0,2026,Canada,Race-Result,PER
 NC,1,Lando Norris,McLaren Mercedes,38.0,DNF,0.0,2026,Canada,Race-Result,NOR
 NC,63,George Russell,Mercedes,29.0,DNF,0.0,2026,Canada,Race-Result,RUS
@@ -25512,15 +25512,15 @@ NC,3,Max Verstappen,Red Bull Racing Ford,0.0,DNF,0.0,2026,Monaco,Race-Result,VER
 3,1,Lando Norris,McLaren Mercedes,66.0,+23.719s,15.0,2026,Barcelona,Race-Result,NOR
 4,3,Max Verstappen,Red Bull Racing Ford,66.0,+40.497s,12.0,2026,Barcelona,Race-Result,VER
 5,81,Oscar Piastri,McLaren Mercedes,66.0,+58.661s,10.0,2026,Barcelona,Race-Result,PIA
-6,6,Isack Hadjar,Red Bull Racing Ford,65.0,+24.627s,8.0,2026,Barcelona,Race-Result,HAD
-7,10,Pierre Gasly,Alpine Mercedes,65.0,+55.789s,6.0,2026,Barcelona,Race-Result,GAS
-8,30,Liam Lawson,Racing Bulls Ford,65.0,+72.224s,4.0,2026,Barcelona,Race-Result,LAW
-9,41,Arvid Lindblad,Racing Bulls Ford,65.0,+78.074s,2.0,2026,Barcelona,Race-Result,LIN
-10,43,Franco Colapinto,Alpine Mercedes,65.0,+79.867s,1.0,2026,Barcelona,Race-Result,COL
-11,5,Gabriel Bortoleto,Audi,64.0,+26.687s,0.0,2026,Barcelona,Race-Result,BOR
-12,55,Carlos Sainz,Williams Mercedes,64.0,+27.866s,0.0,2026,Barcelona,Race-Result,SAI
-13,31,Esteban Ocon,Haas Ferrari,64.0,+59.149s,0.0,2026,Barcelona,Race-Result,OCO
-14,11,Sergio Perez,Cadillac Ferrari,63.0,+7.769s,0.0,2026,Barcelona,Race-Result,PER
+6,6,Isack Hadjar,Red Bull Racing Ford,65.0,+1 lap,8.0,2026,Barcelona,Race-Result,HAD
+7,10,Pierre Gasly,Alpine Mercedes,65.0,+1 lap,6.0,2026,Barcelona,Race-Result,GAS
+8,30,Liam Lawson,Racing Bulls Ford,65.0,+1 lap,4.0,2026,Barcelona,Race-Result,LAW
+9,41,Arvid Lindblad,Racing Bulls Ford,65.0,+1 lap,2.0,2026,Barcelona,Race-Result,LIN
+10,43,Franco Colapinto,Alpine Mercedes,65.0,+1 lap,1.0,2026,Barcelona,Race-Result,COL
+11,5,Gabriel Bortoleto,Audi,64.0,+2 laps,0.0,2026,Barcelona,Race-Result,BOR
+12,55,Carlos Sainz,Williams Mercedes,64.0,+2 laps,0.0,2026,Barcelona,Race-Result,SAI
+13,31,Esteban Ocon,Haas Ferrari,64.0,+2 laps,0.0,2026,Barcelona,Race-Result,OCO
+14,11,Sergio Perez,Cadillac Ferrari,63.0,+3 laps,0.0,2026,Barcelona,Race-Result,PER
 15,16,Charles Leclerc,Ferrari,62.0,DNF,0.0,2026,Barcelona,Race-Result,LEC
 16,12,Andrea Kimi Antonelli,Mercedes,61.0,DNF,0.0,2026,Barcelona,Race-Result,ANT
 17,87,Oliver Bearman,Haas Ferrari,60.0,DNF,0.0,2026,Barcelona,Race-Result,BEA
@@ -25537,16 +25537,16 @@ NC,18,Lance Stroll,Aston Martin Aramco Honda,5.0,DNF,0.0,2026,Barcelona,Race-Res
 6,6,Isack Hadjar,Red Bull Racing Ford,71.0,+29.399s,8.0,2026,Austria,Race-Result,HAD
 7,1,Lando Norris,McLaren Mercedes,71.0,+31.505s,6.0,2026,Austria,Race-Result,NOR
 8,16,Charles Leclerc,Ferrari,71.0,+45.659s,4.0,2026,Austria,Race-Result,LEC
-9,30,Liam Lawson,Racing Bulls Ford,70.0,+15.334s,2.0,2026,Austria,Race-Result,LAW
-10,41,Arvid Lindblad,Racing Bulls Ford,70.0,+19.030s,1.0,2026,Austria,Race-Result,LIN
-11,5,Gabriel Bortoleto,Audi,70.0,+30.315s,0.0,2026,Austria,Race-Result,BOR
-12,27,Nico Hulkenberg,Audi,70.0,+38.484s,0.0,2026,Austria,Race-Result,HUL
-13,10,Pierre Gasly,Alpine Mercedes,70.0,+39.251s,0.0,2026,Austria,Race-Result,GAS
-14,87,Oliver Bearman,Haas Ferrari,70.0,+62.677s,0.0,2026,Austria,Race-Result,BEA
-15,43,Franco Colapinto,Alpine Mercedes,70.0,+65.647s,0.0,2026,Austria,Race-Result,COL
-16,31,Esteban Ocon,Haas Ferrari,69.0,+25.932s,0.0,2026,Austria,Race-Result,OCO
-17,23,Alexander Albon,Williams Mercedes,69.0,+28.082s,0.0,2026,Austria,Race-Result,ALB
-18,14,Fernando Alonso,Aston Martin Aramco Honda,68.0,+4.833s,0.0,2026,Austria,Race-Result,ALO
+9,30,Liam Lawson,Racing Bulls Ford,70.0,+1 lap,2.0,2026,Austria,Race-Result,LAW
+10,41,Arvid Lindblad,Racing Bulls Ford,70.0,+1 lap,1.0,2026,Austria,Race-Result,LIN
+11,5,Gabriel Bortoleto,Audi,70.0,+1 lap,0.0,2026,Austria,Race-Result,BOR
+12,27,Nico Hulkenberg,Audi,70.0,+1 lap,0.0,2026,Austria,Race-Result,HUL
+13,10,Pierre Gasly,Alpine Mercedes,70.0,+1 lap,0.0,2026,Austria,Race-Result,GAS
+14,87,Oliver Bearman,Haas Ferrari,70.0,+1 lap,0.0,2026,Austria,Race-Result,BEA
+15,43,Franco Colapinto,Alpine Mercedes,70.0,+1 lap,0.0,2026,Austria,Race-Result,COL
+16,31,Esteban Ocon,Haas Ferrari,69.0,+2 laps,0.0,2026,Austria,Race-Result,OCO
+17,23,Alexander Albon,Williams Mercedes,69.0,+2 laps,0.0,2026,Austria,Race-Result,ALB
+18,14,Fernando Alonso,Aston Martin Aramco Honda,68.0,+3 laps,0.0,2026,Austria,Race-Result,ALO
 NC,18,Lance Stroll,Aston Martin Aramco Honda,45.0,DNF,0.0,2026,Austria,Race-Result,STR
 NC,55,Carlos Sainz,Williams Mercedes,23.0,DNF,0.0,2026,Austria,Race-Result,SAI
 NC,11,Sergio Perez,Cadillac Ferrari,4.0,DNF,0.0,2026,Austria,Race-Result,PER
@@ -25567,9 +25567,9 @@ NC,77,Valtteri Bottas,Cadillac Ferrari,2.0,DNF,0.0,2026,Austria,Race-Result,BOT
 14,11,Sergio Perez,Cadillac Ferrari,52.0,+7.403s,0.0,2026,Great Britain,Race-Result,PER
 15,12,Andrea Kimi Antonelli,Mercedes,52.0,+8.005s,0.0,2026,Great Britain,Race-Result,ANT
 16,77,Valtteri Bottas,Cadillac Ferrari,52.0,+8.162s,0.0,2026,Great Britain,Race-Result,BOT
-17,55,Carlos Sainz,Williams Mercedes,51.0,+4.391s,0.0,2026,Great Britain,Race-Result,SAI
-18,14,Fernando Alonso,Aston Martin Aramco Honda,51.0,+4.980s,0.0,2026,Great Britain,Race-Result,ALO
-19,18,Lance Stroll,Aston Martin Aramco Honda,51.0,+6.750s,0.0,2026,Great Britain,Race-Result,STR
+17,55,Carlos Sainz,Williams Mercedes,51.0,+1 lap,0.0,2026,Great Britain,Race-Result,SAI
+18,14,Fernando Alonso,Aston Martin Aramco Honda,51.0,+1 lap,0.0,2026,Great Britain,Race-Result,ALO
+19,18,Lance Stroll,Aston Martin Aramco Honda,51.0,+1 lap,0.0,2026,Great Britain,Race-Result,STR
 20,3,Max Verstappen,Red Bull Racing Ford,46.0,DNF,0.0,2026,Great Britain,Race-Result,VER
 NC,23,Alexander Albon,Williams Mercedes,43.0,DNF,0.0,2026,Great Britain,Race-Result,ALB
 NC,27,Nico Hulkenberg,Audi,36.0,DNF,0.0,2026,Great Britain,Race-Result,HUL
@@ -25590,8 +25590,8 @@ NC,27,Nico Hulkenberg,Audi,36.0,DNF,0.0,2026,Great Britain,Race-Result,HUL
 15,23,Alexander Albon,Williams Mercedes,44.0,+104.684s,0.0,2026,Belgium,Race-Result,ALB
 16,55,Carlos Sainz,Williams Mercedes,44.0,+105.856s,0.0,2026,Belgium,Race-Result,SAI
 17,31,Esteban Ocon,Haas Ferrari,44.0,+110.925s,0.0,2026,Belgium,Race-Result,OCO
-18,77,Valtteri Bottas,Cadillac Ferrari,43.0,+60.979s,0.0,2026,Belgium,Race-Result,BOT
-19,14,Fernando Alonso,Aston Martin Aramco Honda,42.0,+20.848s,0.0,2026,Belgium,Race-Result,ALO
+18,77,Valtteri Bottas,Cadillac Ferrari,43.0,+1 lap,0.0,2026,Belgium,Race-Result,BOT
+19,14,Fernando Alonso,Aston Martin Aramco Honda,42.0,+2 laps,0.0,2026,Belgium,Race-Result,ALO
 NC,18,Lance Stroll,Aston Martin Aramco Honda,25.0,DNF,0.0,2026,Belgium,Race-Result,STR
 NC,11,Sergio Perez,Cadillac Ferrari,13.0,DNF,0.0,2026,Belgium,Race-Result,PER
 NC,63,George Russell,Mercedes,0.0,DNF,0.0,2026,Belgium,Race-Result,RUS
@@ -25602,18 +25602,18 @@ NC,63,George Russell,Mercedes,0.0,DNF,0.0,2026,Belgium,Race-Result,RUS
 5,44,Lewis Hamilton,Ferrari,70.0,+24.540s,10.0,2026,Hungary,Race-Result,HAM
 6,6,Isack Hadjar,Red Bull Racing Ford,70.0,+55.488s,8.0,2026,Hungary,Race-Result,HAD
 7,63,George Russell,Mercedes,70.0,+57.503s,6.0,2026,Hungary,Race-Result,RUS
-8,30,Liam Lawson,Racing Bulls Ford,69.0,+28.033s,4.0,2026,Hungary,Race-Result,LAW
-9,27,Nico Hulkenberg,Audi,69.0,+30.382s,2.0,2026,Hungary,Race-Result,HUL
-10,41,Arvid Lindblad,Racing Bulls Ford,69.0,+51.050s,1.0,2026,Hungary,Race-Result,LIN
-11,5,Gabriel Bortoleto,Audi,69.0,+52.028s,0.0,2026,Hungary,Race-Result,BOR
-12,10,Pierre Gasly,Alpine Mercedes,69.0,+53.429s,0.0,2026,Hungary,Race-Result,GAS
-13,18,Lance Stroll,Aston Martin Aramco Honda,69.0,+63.828s,0.0,2026,Hungary,Race-Result,STR
-14,14,Fernando Alonso,Aston Martin Aramco Honda,69.0,+66.052s,0.0,2026,Hungary,Race-Result,ALO
-15,43,Franco Colapinto,Alpine Mercedes,68.0,+3.876s,0.0,2026,Hungary,Race-Result,COL
-16,31,Esteban Ocon,Haas Ferrari,68.0,+12.859s,0.0,2026,Hungary,Race-Result,OCO
-17,23,Alexander Albon,Williams Mercedes,68.0,+52.729s,0.0,2026,Hungary,Race-Result,ALB
-18,55,Carlos Sainz,Williams Mercedes,68.0,+52.973s,0.0,2026,Hungary,Race-Result,SAI
-19,87,Oliver Bearman,Haas Ferrari,68.0,+57.198s,0.0,2026,Hungary,Race-Result,BEA
+8,30,Liam Lawson,Racing Bulls Ford,69.0,+1 lap,4.0,2026,Hungary,Race-Result,LAW
+9,27,Nico Hulkenberg,Audi,69.0,+1 lap,2.0,2026,Hungary,Race-Result,HUL
+10,41,Arvid Lindblad,Racing Bulls Ford,69.0,+1 lap,1.0,2026,Hungary,Race-Result,LIN
+11,5,Gabriel Bortoleto,Audi,69.0,+1 lap,0.0,2026,Hungary,Race-Result,BOR
+12,10,Pierre Gasly,Alpine Mercedes,69.0,+1 lap,0.0,2026,Hungary,Race-Result,GAS
+13,18,Lance Stroll,Aston Martin Aramco Honda,69.0,+1 lap,0.0,2026,Hungary,Race-Result,STR
+14,14,Fernando Alonso,Aston Martin Aramco Honda,69.0,+1 lap,0.0,2026,Hungary,Race-Result,ALO
+15,43,Franco Colapinto,Alpine Mercedes,68.0,+2 laps,0.0,2026,Hungary,Race-Result,COL
+16,31,Esteban Ocon,Haas Ferrari,68.0,+2 laps,0.0,2026,Hungary,Race-Result,OCO
+17,23,Alexander Albon,Williams Mercedes,68.0,+2 laps,0.0,2026,Hungary,Race-Result,ALB
+18,55,Carlos Sainz,Williams Mercedes,68.0,+2 laps,0.0,2026,Hungary,Race-Result,SAI
+19,87,Oliver Bearman,Haas Ferrari,68.0,+2 laps,0.0,2026,Hungary,Race-Result,BEA
 NC,81,Oscar Piastri,McLaren Mercedes,55.0,DNF,0.0,2026,Hungary,Race-Result,PIA
 NC,11,Sergio Perez,Cadillac Ferrari,48.0,DNF,0.0,2026,Hungary,Race-Result,PER
 NC,77,Valtteri Bottas,Cadillac Ferrari,13.0,DNF,0.0,2026,Hungary,Race-Result,BOT
@@ -25624,15 +25624,15 @@ NC,77,Valtteri Bottas,Cadillac Ferrari,13.0,DNF,0.0,2026,Hungary,Race-Result,BOT
 5,16,Charles Leclerc,Ferrari,72.0,+17.258s,10.0,2026,Netherlands,Race-Result,LEC
 6,81,Oscar Piastri,McLaren Mercedes,72.0,+32.332s,8.0,2026,Netherlands,Race-Result,PIA
 7,30,Liam Lawson,Red Bull Racing Ford,72.0,+79.915s,6.0,2026,Netherlands,Race-Result,LAW
-8,27,Nico Hulkenberg,Audi,71.0,+36.049s,4.0,2026,Netherlands,Race-Result,HUL
-9,14,Fernando Alonso,Aston Martin Aramco Honda,71.0,+48.393s,2.0,2026,Netherlands,Race-Result,ALO
-10,10,Pierre Gasly,Alpine Mercedes,71.0,+49.640s,1.0,2026,Netherlands,Race-Result,GAS
-11,22,Yuki Tsunoda,Racing Bulls Ford,71.0,+54.322s,0.0,2026,Netherlands,Race-Result,TSU
-12,41,Arvid Lindblad,Racing Bulls Ford,71.0,+65.680s,0.0,2026,Netherlands,Race-Result,LIN
-13,5,Gabriel Bortoleto,Audi,71.0,+66.235s,0.0,2026,Netherlands,Race-Result,BOR
-14,43,Franco Colapinto,Alpine Mercedes,70.0,+20.534s,0.0,2026,Netherlands,Race-Result,COL
-15,11,Sergio Perez,Cadillac Ferrari,70.0,+58.582s,0.0,2026,Netherlands,Race-Result,PER
-16,55,Carlos Sainz,Williams Mercedes,70.0,+70.271s,0.0,2026,Netherlands,Race-Result,SAI
+8,27,Nico Hulkenberg,Audi,71.0,+1 lap,4.0,2026,Netherlands,Race-Result,HUL
+9,14,Fernando Alonso,Aston Martin Aramco Honda,71.0,+1 lap,2.0,2026,Netherlands,Race-Result,ALO
+10,10,Pierre Gasly,Alpine Mercedes,71.0,+1 lap,1.0,2026,Netherlands,Race-Result,GAS
+11,22,Yuki Tsunoda,Racing Bulls Ford,71.0,+1 lap,0.0,2026,Netherlands,Race-Result,TSU
+12,41,Arvid Lindblad,Racing Bulls Ford,71.0,+1 lap,0.0,2026,Netherlands,Race-Result,LIN
+13,5,Gabriel Bortoleto,Audi,71.0,+1 lap,0.0,2026,Netherlands,Race-Result,BOR
+14,43,Franco Colapinto,Alpine Mercedes,70.0,+2 laps,0.0,2026,Netherlands,Race-Result,COL
+15,11,Sergio Perez,Cadillac Ferrari,70.0,+2 laps,0.0,2026,Netherlands,Race-Result,PER
+16,55,Carlos Sainz,Williams Mercedes,70.0,+2 laps,0.0,2026,Netherlands,Race-Result,SAI
 17,23,Alexander Albon,Williams Mercedes,66.0,DNF,0.0,2026,Netherlands,Race-Result,ALB
 NC,77,Valtteri Bottas,Cadillac Ferrari,61.0,DNF,0.0,2026,Netherlands,Race-Result,BOT
 NC,31,Esteban Ocon,Haas Ferrari,52.0,DNF,0.0,2026,Netherlands,Race-Result,OCO
@@ -25654,10 +25654,10 @@ NC,3,Max Verstappen,Red Bull Racing Ford,0.0,DNF,0.0,2026,Netherlands,Race-Resul
 13,55,Carlos Sainz,Williams Mercedes,53.0,+74.117s,0.0,2026,Italy,Race-Result,SAI
 14,30,Liam Lawson,Red Bull Racing Ford,53.0,+75.609s,0.0,2026,Italy,Race-Result,LAW
 15,87,Oliver Bearman,Haas Ferrari,53.0,+78.958s,0.0,2026,Italy,Race-Result,BEA
-16,31,Esteban Ocon,Haas Ferrari,52.0,+6.591s,0.0,2026,Italy,Race-Result,OCO
-17,23,Alexander Albon,Williams Mercedes,52.0,+20.268s,0.0,2026,Italy,Race-Result,ALB
-18,11,Sergio Perez,Cadillac Ferrari,52.0,+73.372s,0.0,2026,Italy,Race-Result,PER
-19,77,Valtteri Bottas,Cadillac Ferrari,51.0,+12.880s,0.0,2026,Italy,Race-Result,BOT
+16,31,Esteban Ocon,Haas Ferrari,52.0,+1 lap,0.0,2026,Italy,Race-Result,OCO
+17,23,Alexander Albon,Williams Mercedes,52.0,+1 lap,0.0,2026,Italy,Race-Result,ALB
+18,11,Sergio Perez,Cadillac Ferrari,52.0,+1 lap,0.0,2026,Italy,Race-Result,PER
+19,77,Valtteri Bottas,Cadillac Ferrari,51.0,+2 laps,0.0,2026,Italy,Race-Result,BOT
 NC,18,Lance Stroll,Aston Martin Aramco Honda,26.0,DNF,0.0,2026,Italy,Race-Result,STR
 NC,14,Fernando Alonso,Aston Martin Aramco Honda,23.0,DNF,0.0,2026,Italy,Race-Result,ALO
 NC,16,Charles Leclerc,Ferrari,1.0,DNF,0.0,2026,Italy,Race-Result,LEC
@@ -25669,16 +25669,16 @@ NC,16,Charles Leclerc,Ferrari,1.0,DNF,0.0,2026,Italy,Race-Result,LEC
 6,30,Liam Lawson,Red Bull Racing Ford,57.0,+86.746s,8.0,2026,Spain,Race-Result,LAW
 7,43,Franco Colapinto,Alpine Mercedes,57.0,+94.281s,6.0,2026,Spain,Race-Result,COL
 8,81,Oscar Piastri,McLaren Mercedes,57.0,+95.839s,4.0,2026,Spain,Race-Result,PIA
-9,41,Arvid Lindblad,Racing Bulls Ford,56.0,+10.408s,2.0,2026,Spain,Race-Result,LIN
-10,27,Nico Hulkenberg,Audi,56.0,+11.298s,1.0,2026,Spain,Race-Result,HUL
-11,31,Esteban Ocon,Haas Ferrari,56.0,+15.143s,0.0,2026,Spain,Race-Result,OCO
-12,10,Pierre Gasly,Alpine Mercedes,56.0,+26.152s,0.0,2026,Spain,Race-Result,GAS
-13,5,Gabriel Bortoleto,Audi,56.0,+28.389s,0.0,2026,Spain,Race-Result,BOR
-14,22,Yuki Tsunoda,Racing Bulls Ford,56.0,+60.163s,0.0,2026,Spain,Race-Result,TSU
-15,23,Alexander Albon,Williams Mercedes,56.0,+86.212s,0.0,2026,Spain,Race-Result,ALB
-16,87,Oliver Bearman,Haas Ferrari,56.0,+89.963s,0.0,2026,Spain,Race-Result,BEA
-17,14,Fernando Alonso,Aston Martin Aramco Honda,55.0,+33.776s,0.0,2026,Spain,Race-Result,ALO
-18,77,Valtteri Bottas,Cadillac Ferrari,54.0,+49.246s,0.0,2026,Spain,Race-Result,BOT
+9,41,Arvid Lindblad,Racing Bulls Ford,56.0,+1 lap,2.0,2026,Spain,Race-Result,LIN
+10,27,Nico Hulkenberg,Audi,56.0,+1 lap,1.0,2026,Spain,Race-Result,HUL
+11,31,Esteban Ocon,Haas Ferrari,56.0,+1 lap,0.0,2026,Spain,Race-Result,OCO
+12,10,Pierre Gasly,Alpine Mercedes,56.0,+1 lap,0.0,2026,Spain,Race-Result,GAS
+13,5,Gabriel Bortoleto,Audi,56.0,+1 lap,0.0,2026,Spain,Race-Result,BOR
+14,22,Yuki Tsunoda,Racing Bulls Ford,56.0,+1 lap,0.0,2026,Spain,Race-Result,TSU
+15,23,Alexander Albon,Williams Mercedes,56.0,+1 lap,0.0,2026,Spain,Race-Result,ALB
+16,87,Oliver Bearman,Haas Ferrari,56.0,+1 lap,0.0,2026,Spain,Race-Result,BEA
+17,14,Fernando Alonso,Aston Martin Aramco Honda,55.0,+2 laps,0.0,2026,Spain,Race-Result,ALO
+18,77,Valtteri Bottas,Cadillac Ferrari,54.0,+3 laps,0.0,2026,Spain,Race-Result,BOT
 NC,55,Carlos Sainz,Williams Mercedes,43.0,DNF,0.0,2026,Spain,Race-Result,SAI
 NC,11,Sergio Perez,Cadillac Ferrari,31.0,DNF,0.0,2026,Spain,Race-Result,PER
 NC,18,Lance Stroll,Aston Martin Aramco Honda,12.0,DNF,0.0,2026,Spain,Race-Result,STR
@@ -25737,15 +25737,15 @@ NC,77,Valtteri Bottas,Cadillac Ferrari,7.0,DNF,0.0,2026,Bahrain in Malaysia,Race
 8,27,Nico Hulkenberg,Audi,62.0,+83.386s,4.0,2026,Singapore,Race-Result,HUL
 9,63,George Russell,Mercedes,62.0,+84.677s,2.0,2026,Singapore,Race-Result,RUS
 10,6,Isack Hadjar,Red Bull Racing Ford,62.0,+90.862s,1.0,2026,Singapore,Race-Result,HAD
-11,10,Pierre Gasly,Alpine Mercedes,61.0,+2.171s,0.0,2026,Singapore,Race-Result,GAS
-12,87,Oliver Bearman,Haas Ferrari,61.0,+5.006s,0.0,2026,Singapore,Race-Result,BEA
-13,31,Esteban Ocon,Haas Ferrari,61.0,+25.647s,0.0,2026,Singapore,Race-Result,OCO
-14,55,Carlos Sainz,Williams Mercedes,61.0,+58.139s,0.0,2026,Singapore,Race-Result,SAI
-15,41,Arvid Lindblad,Racing Bulls Ford,61.0,+60.950s,0.0,2026,Singapore,Race-Result,LIN
-16,14,Fernando Alonso,Aston Martin Aramco Honda,61.0,+74.454s,0.0,2026,Singapore,Race-Result,ALO
-17,11,Sergio Perez,Cadillac Ferrari,60.0,+20.520s,0.0,2026,Singapore,Race-Result,PER
+11,10,Pierre Gasly,Alpine Mercedes,61.0,+1 lap,0.0,2026,Singapore,Race-Result,GAS
+12,87,Oliver Bearman,Haas Ferrari,61.0,+1 lap,0.0,2026,Singapore,Race-Result,BEA
+13,31,Esteban Ocon,Haas Ferrari,61.0,+1 lap,0.0,2026,Singapore,Race-Result,OCO
+14,55,Carlos Sainz,Williams Mercedes,61.0,+1 lap,0.0,2026,Singapore,Race-Result,SAI
+15,41,Arvid Lindblad,Racing Bulls Ford,61.0,+1 lap,0.0,2026,Singapore,Race-Result,LIN
+16,14,Fernando Alonso,Aston Martin Aramco Honda,61.0,+1 lap,0.0,2026,Singapore,Race-Result,ALO
+17,11,Sergio Perez,Cadillac Ferrari,60.0,+2 laps,0.0,2026,Singapore,Race-Result,PER
 18,23,Alexander Albon,Williams Mercedes,59.0,DNF,0.0,2026,Singapore,Race-Result,ALB
-19,77,Valtteri Bottas,Cadillac Ferrari,59.0,+17.347s,0.0,2026,Singapore,Race-Result,BOT
+19,77,Valtteri Bottas,Cadillac Ferrari,59.0,+3 laps,0.0,2026,Singapore,Race-Result,BOT
 NC,18,Lance Stroll,Aston Martin Aramco Honda,36.0,DNF,0.0,2026,Singapore,Race-Result,STR
 NC,43,Franco Colapinto,Alpine Mercedes,29.0,DNF,0.0,2026,Singapore,Race-Result,COL
 NC,5,Gabriel Bortoleto,Audi,7.0,DNF,0.0,2026,Singapore,Race-Result,BOR
@@ -25760,14 +25760,14 @@ NC,5,Gabriel Bortoleto,Audi,7.0,DNF,0.0,2026,Singapore,Race-Result,BOR
 9,30,Liam Lawson,Racing Bulls Ford,56.0,+79.183s,2.0,2026,United States,Race-Result,LAW
 10,10,Pierre Gasly,Alpine Mercedes,56.0,+87.516s,1.0,2026,United States,Race-Result,GAS
 11,27,Nico Hulkenberg,Audi,56.0,+94.945s,0.0,2026,United States,Race-Result,HUL
-12,41,Arvid Lindblad,Racing Bulls Ford,55.0,+6.344s,0.0,2026,United States,Race-Result,LIN
-13,5,Gabriel Bortoleto,Audi,55.0,+14.197s,0.0,2026,United States,Race-Result,BOR
-14,31,Esteban Ocon,Haas Ferrari,55.0,+21.042s,0.0,2026,United States,Race-Result,OCO
-15,18,Lance Stroll,Aston Martin Aramco Honda,55.0,+49.418s,0.0,2026,United States,Race-Result,STR
-16,14,Fernando Alonso,Aston Martin Aramco Honda,55.0,+60.668s,0.0,2026,United States,Race-Result,ALO
-17,23,Alexander Albon,Williams Mercedes,55.0,+62.176s,0.0,2026,United States,Race-Result,ALB
-18,55,Carlos Sainz,Williams Mercedes,55.0,+62.835s,0.0,2026,United States,Race-Result,SAI
-19,11,Sergio Perez,Cadillac Ferrari,55.0,+82.809s,0.0,2026,United States,Race-Result,PER
+12,41,Arvid Lindblad,Racing Bulls Ford,55.0,+1 lap,0.0,2026,United States,Race-Result,LIN
+13,5,Gabriel Bortoleto,Audi,55.0,+1 lap,0.0,2026,United States,Race-Result,BOR
+14,31,Esteban Ocon,Haas Ferrari,55.0,+1 lap,0.0,2026,United States,Race-Result,OCO
+15,18,Lance Stroll,Aston Martin Aramco Honda,55.0,+1 lap,0.0,2026,United States,Race-Result,STR
+16,14,Fernando Alonso,Aston Martin Aramco Honda,55.0,+1 lap,0.0,2026,United States,Race-Result,ALO
+17,23,Alexander Albon,Williams Mercedes,55.0,+1 lap,0.0,2026,United States,Race-Result,ALB
+18,55,Carlos Sainz,Williams Mercedes,55.0,+1 lap,0.0,2026,United States,Race-Result,SAI
+19,11,Sergio Perez,Cadillac Ferrari,55.0,+1 lap,0.0,2026,United States,Race-Result,PER
 NC,77,Valtteri Bottas,Cadillac Ferrari,48.0,DNF,0.0,2026,United States,Race-Result,BOT
 NC,43,Franco Colapinto,Alpine Mercedes,35.0,DNF,0.0,2026,United States,Race-Result,COL
 NC,87,Oliver Bearman,Haas Ferrari,24.0,DNF,0.0,2026,United States,Race-Result,BEA
@@ -25801,18 +25801,18 @@ NC,14,Fernando Alonso,Aston Martin Aramco Honda,5.0,DNF,0.0,2026,Mexico,Race-Res
 6,81,Oscar Piastri,McLaren Mercedes,71.0,+56.475s,8.0,2026,Brazil,Race-Result,PIA
 7,30,Liam Lawson,Racing Bulls Ford,71.0,+75.402s,6.0,2026,Brazil,Race-Result,LAW
 8,16,Charles Leclerc,Ferrari,71.0,+78.586s,4.0,2026,Brazil,Race-Result,LEC
-9,44,Lewis Hamilton,Ferrari,70.0,+4.427s,2.0,2026,Brazil,Race-Result,HAM
-10,27,Nico Hulkenberg,Audi,70.0,+17.105s,1.0,2026,Brazil,Race-Result,HUL
-11,41,Arvid Lindblad,Racing Bulls Ford,70.0,+19.130s,0.0,2026,Brazil,Race-Result,LIN
-12,14,Fernando Alonso,Aston Martin Aramco Honda,70.0,+36.856s,0.0,2026,Brazil,Race-Result,ALO
-13,43,Franco Colapinto,Alpine Mercedes,70.0,+50.488s,0.0,2026,Brazil,Race-Result,COL
-14,10,Pierre Gasly,Alpine Mercedes,70.0,+58.677s,0.0,2026,Brazil,Race-Result,GAS
-15,23,Alexander Albon,Williams Mercedes,70.0,+64.101s,0.0,2026,Brazil,Race-Result,ALB
-16,5,Gabriel Bortoleto,Audi,70.0,+76.420s,0.0,2026,Brazil,Race-Result,BOR
-17,87,Oliver Bearman,Haas Ferrari,70.0,+91.711s,0.0,2026,Brazil,Race-Result,BEA
-18,11,Sergio Perez,Cadillac Ferrari,69.0,+27.120s,0.0,2026,Brazil,Race-Result,PER
-19,55,Carlos Sainz,Williams Mercedes,69.0,+32.463s,0.0,2026,Brazil,Race-Result,SAI
-20,51,Rafael Camara,Haas Ferrari,69.0,+51.715s,0.0,2026,Brazil,Race-Result,CAM
+9,44,Lewis Hamilton,Ferrari,70.0,+1 lap,2.0,2026,Brazil,Race-Result,HAM
+10,27,Nico Hulkenberg,Audi,70.0,+1 lap,1.0,2026,Brazil,Race-Result,HUL
+11,41,Arvid Lindblad,Racing Bulls Ford,70.0,+1 lap,0.0,2026,Brazil,Race-Result,LIN
+12,14,Fernando Alonso,Aston Martin Aramco Honda,70.0,+1 lap,0.0,2026,Brazil,Race-Result,ALO
+13,43,Franco Colapinto,Alpine Mercedes,70.0,+1 lap,0.0,2026,Brazil,Race-Result,COL
+14,10,Pierre Gasly,Alpine Mercedes,70.0,+1 lap,0.0,2026,Brazil,Race-Result,GAS
+15,23,Alexander Albon,Williams Mercedes,70.0,+1 lap,0.0,2026,Brazil,Race-Result,ALB
+16,5,Gabriel Bortoleto,Audi,70.0,+1 lap,0.0,2026,Brazil,Race-Result,BOR
+17,87,Oliver Bearman,Haas Ferrari,70.0,+1 lap,0.0,2026,Brazil,Race-Result,BEA
+18,11,Sergio Perez,Cadillac Ferrari,69.0,+2 laps,0.0,2026,Brazil,Race-Result,PER
+19,55,Carlos Sainz,Williams Mercedes,69.0,+2 laps,0.0,2026,Brazil,Race-Result,SAI
+20,51,Rafael Camara,Haas Ferrari,69.0,+2 laps,0.0,2026,Brazil,Race-Result,CAM
 NC,18,Lance Stroll,Aston Martin Aramco Honda,30.0,DNF,0.0,2026,Brazil,Race-Result,STR
 NC,77,Valtteri Bottas,Cadillac Ferrari,0.0,DNS,0.0,2026,Brazil,Race-Result,BOT
 1,3,Max Verstappen,Red Bull Racing Ford,50.0,1:27:39.624,25.0,2026,Las Vegas,Race-Result,VER
@@ -25845,17 +25845,17 @@ NC,23,Alexander Albon,Williams Mercedes,0.0,DNS,0.0,2026,Las Vegas,Race-Result,A
 6,44,Lewis Hamilton,Ferrari,57.0,+57.518s,8.0,2026,Qatar,Race-Result,HAM
 7,16,Charles Leclerc,Ferrari,57.0,+58.001s,6.0,2026,Qatar,Race-Result,LEC
 8,6,Isack Hadjar,Red Bull Racing Ford,57.0,+59.323s,4.0,2026,Qatar,Race-Result,HAD
-9,30,Liam Lawson,Racing Bulls Ford,56.0,+22.479s,2.0,2026,Qatar,Race-Result,LAW
-10,5,Gabriel Bortoleto,Audi,56.0,+27.015s,1.0,2026,Qatar,Race-Result,BOR
-11,87,Oliver Bearman,Haas Ferrari,56.0,+29.410s,0.0,2026,Qatar,Race-Result,BEA
-12,27,Nico Hulkenberg,Audi,56.0,+36.611s,0.0,2026,Qatar,Race-Result,HUL
-13,43,Franco Colapinto,Alpine Mercedes,56.0,+45.128s,0.0,2026,Qatar,Race-Result,COL
-14,10,Pierre Gasly,Alpine Mercedes,56.0,+46.003s,0.0,2026,Qatar,Race-Result,GAS
-15,55,Carlos Sainz,Williams Mercedes,56.0,+78.293s,0.0,2026,Qatar,Race-Result,SAI
-16,51,Rafael Camara,Haas Ferrari,56.0,+95.662s,0.0,2026,Qatar,Race-Result,CAM
-17,23,Alexander Albon,Williams Mercedes,55.0,+16.844s,0.0,2026,Qatar,Race-Result,ALB
-18,11,Sergio Perez,Cadillac Ferrari,55.0,+69.861s,0.0,2026,Qatar,Race-Result,PER
-19,77,Valtteri Bottas,Cadillac Ferrari,54.0,+16.321s,0.0,2026,Qatar,Race-Result,BOT
+9,30,Liam Lawson,Racing Bulls Ford,56.0,+1 lap,2.0,2026,Qatar,Race-Result,LAW
+10,5,Gabriel Bortoleto,Audi,56.0,+1 lap,1.0,2026,Qatar,Race-Result,BOR
+11,87,Oliver Bearman,Haas Ferrari,56.0,+1 lap,0.0,2026,Qatar,Race-Result,BEA
+12,27,Nico Hulkenberg,Audi,56.0,+1 lap,0.0,2026,Qatar,Race-Result,HUL
+13,43,Franco Colapinto,Alpine Mercedes,56.0,+1 lap,0.0,2026,Qatar,Race-Result,COL
+14,10,Pierre Gasly,Alpine Mercedes,56.0,+1 lap,0.0,2026,Qatar,Race-Result,GAS
+15,55,Carlos Sainz,Williams Mercedes,56.0,+1 lap,0.0,2026,Qatar,Race-Result,SAI
+16,51,Rafael Camara,Haas Ferrari,56.0,+1 lap,0.0,2026,Qatar,Race-Result,CAM
+17,23,Alexander Albon,Williams Mercedes,55.0,+2 laps,0.0,2026,Qatar,Race-Result,ALB
+18,11,Sergio Perez,Cadillac Ferrari,55.0,+2 laps,0.0,2026,Qatar,Race-Result,PER
+19,77,Valtteri Bottas,Cadillac Ferrari,54.0,+3 laps,0.0,2026,Qatar,Race-Result,BOT
 NC,14,Fernando Alonso,Aston Martin Aramco Honda,34.0,DNF,0.0,2026,Qatar,Race-Result,ALO
 NC,18,Lance Stroll,Aston Martin Aramco Honda,25.0,DNF,0.0,2026,Qatar,Race-Result,STR
 NC,41,Arvid Lindblad,Racing Bulls Ford,12.0,DNF,0.0,2026,Qatar,Race-Result,LIN
