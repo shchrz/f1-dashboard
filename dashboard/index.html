@@ -112,6 +112,23 @@
   footer { color: var(--text-secondary); font-size: 12px; margin-top: 32px; }
   .range-toggle { display: none; }
 
+  /* ---------- focus transitions ---------- */
+  /* The clicked name (a link, or a ghost label over the chart bar) morphs into the page title;
+     the header stays put; the rest of the page fades out and the new view rises in. */
+  header { view-transition-name: site-header; }
+  ::view-transition-group(site-header) { animation: none; }
+  ::view-transition-old(root) { animation: 160ms ease-out both vt-fade-out; }
+  ::view-transition-new(root) { animation: 420ms cubic-bezier(.2, .8, .2, 1) 60ms both vt-rise; }
+  ::view-transition-group(focus-title) { animation-duration: 520ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  ::view-transition-old(focus-title), ::view-transition-new(focus-title) { height: 100%; width: auto; }
+  @keyframes vt-fade-out { to { opacity: 0; } }
+  @keyframes vt-rise { from { opacity: 0; transform: translateY(18px); } }
+  .vt-ghost { position: fixed; z-index: 10; transform: translate(-100%, -50%); pointer-events: none; white-space: nowrap;
+              font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text-primary); }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+
   /* ---------- tablets ---------- */
   @media (max-width: 1000px) {
     .grid > .kpi { grid-column: span 6 !important; }
@@ -339,13 +356,65 @@
   };
   const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const link = (view, name) => `<a href="#" class="link" data-fv="${view}" data-fn="${esc(name)}">${esc(name)}</a>`;
-  function setFocus(view, name) {
-    state.view = view; state.focus[view] = name;
-    render(); scrollTo({ top: 0, behavior: 'smooth' });
+  // ---- animated focus changes ----
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let entering = false;   // true while rendering a view we're transitioning into (slower chart grow-in)
+
+  // A label placed exactly over the clicked bar's axis label, so the name can fly to the title.
+  function ghostFromChart(chart, index, name) {
+    const s = chart.scales.y, rect = chart.canvas.getBoundingClientRect();
+    const g = document.createElement('span');
+    g.className = 'vt-ghost'; g.textContent = name;
+    g.style.left = (rect.left + s.right - 8) + 'px';
+    g.style.top = (rect.top + s.getPixelForTick(index)) + 'px';
+    g.style.fontSize = (Chart.defaults.font.size || 12) + 'px';
+    document.body.appendChild(g);
+    return g;
+  }
+
+  function countUp() {
+    const els = [...document.querySelectorAll('#view .kpi .value')].filter(e => /^\d+$/.test(e.textContent));
+    const targets = els.map(e => +e.textContent), t0 = performance.now(), dur = 650;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - p, 3);
+      els.forEach((e, i) => { e.textContent = String(Math.round(targets[i] * k)); });
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Runs `update` with a transition. `source` (optional) is the element whose text becomes the new title.
+  function transition(update, source) {
+    const isGhost = source?.classList.contains('vt-ghost');
+    const done = () => { if (isGhost) source.remove(); };
+    const animatedUpdate = () => { entering = true; update(); entering = false; countUp(); };
+    if (reducedMotion.matches) { done(); update(); return; }
+    if (document.startViewTransition) {
+      if (source) source.style.viewTransitionName = 'focus-title';
+      const vt = document.startViewTransition(() => {
+        if (source) source.style.viewTransitionName = '';
+        done();
+        animatedUpdate();
+        if (source) $('range-title').style.viewTransitionName = 'focus-title';
+      });
+      vt.finished.finally(() => { $('range-title').style.viewTransitionName = ''; });
+      return;
+    }
+    // No View Transitions support: simple rise-in of the new view.
+    done(); animatedUpdate();
+    $('view').animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+                      { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+
+  function setFocus(view, name, source) {
+    transition(() => {
+      state.view = view; state.focus[view] = name;
+      render(); scrollTo({ top: 0, behavior: 'instant' });
+    }, source);
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-fv]'); if (!a) return;
-    e.preventDefault(); setFocus(a.dataset.fv, a.dataset.fn);
+    e.preventDefault(); setFocus(a.dataset.fv, a.dataset.fn, a);
   });
 
   // ================= controls =================
@@ -413,11 +482,11 @@
     const list = names[state.view];
     const hit = list.find(n => fold(n) === v)
       || (() => { const c = list.filter(n => fold(n).includes(v)); return c.length === 1 ? c[0] : null; })();
-    if (hit) { state.focus[state.view] = hit; render(); }
+    if (hit && hit !== state.focus[state.view]) transition(() => { state.focus[state.view] = hit; render(); });
   };
   $('focus').addEventListener('change', pickFocus);
   $('focus').addEventListener('keydown', e => { if (e.key === 'Enter') pickFocus(); if (e.key === 'Escape') { $('focus').value = ''; pickFocus(); } });
-  $('focus-clear').onclick = () => { state.focus[state.view] = null; render(); };
+  $('focus-clear').onclick = () => transition(() => { state.focus[state.view] = null; render(); });
   $('career').onclick = () => {
     const s = span[state.view].get(state.focus[state.view]); if (s) setRange(s[0], s[1]);
   };
@@ -462,6 +531,7 @@
     const el = $(id); if (!el) return;
     if (!window.Chart) { el.parentElement.innerHTML = '<div class="empty">Charts need an internet connection (Chart.js loads from a CDN).</div>'; return; }
     if (charts[id]) charts[id].destroy();
+    if (entering) config.options = { ...config.options, animation: { duration: 750, easing: 'easeOutQuart' } };
     charts[id] = new Chart(el, config);
   };
   const empty = (id, msg) => { const el = $(id); if (el) el.parentElement.innerHTML = `<div class="empty">${msg}</div>`; };
@@ -482,7 +552,11 @@
   // Clicking a bar focuses that driver/team (when onPick is given).
   const pickable = onPick => !onPick ? {} : {
     // deferred: re-rendering destroys this chart, which must not happen while it's still handling the click
-    onClick: (e, els, chart) => { if (els.length) { const n = chart.data.labels[els[0].index]; setTimeout(() => onPick(n)); } },
+    onClick: (e, els, chart) => {
+      if (!els.length) return;
+      const i = els[0].index, n = chart.data.labels[i];
+      setTimeout(() => onPick(n, reducedMotion.matches ? null : ghostFromChart(chart, i, n)));
+    },
     onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
   };
   const hbar = (id, rows, color, valFmt, emptyMsg = 'No data in this range', onPick = null) => {
@@ -684,7 +758,7 @@
     </div>`;
 
     progressChart('c-progress', r => r.driver, top, (name, y) => ptsBy.get(name + '|' + y) ?? null);
-    const pickD = n => setFocus('drivers', n);
+    const pickD = (n, src) => setFocus('drivers', n, src);
     hbar('c-wins', byWins.map(a => [a.name, a.wins]), T.series[0], v => `${v} wins`, undefined, pickD);
     hbar('c-podiums', topBy(m, a => a.podiums, 12).map(a => [a.name, a.podiums]), T.series[2], v => `${v} podiums`, undefined, pickD);
     hbar('c-avgfin', avgFin.map(a => [a.name, Math.round(a.avgFinish * 10) / 10, a]), T.series[6],
@@ -789,7 +863,7 @@
     </div>`;
 
     progressChart('c-progress', r => r.team, top, (name, y) => ptsBy.has(name + '|' + y) ? ptsBy.get(name + '|' + y) : null);
-    const pickT = n => setFocus('teams', n);
+    const pickT = (n, src) => setFocus('teams', n, src);
     hbar('c-wins', byWins.map(a => [a.name, a.wins]), T.series[1], v => `${v} wins`, undefined, pickT);
     hbar('c-podiums', topBy(m, a => a.podiums, 12).map(a => [a.name, a.podiums]), T.series[2], v => `${v} podiums`, undefined, pickT);
     if (!anyPit) empty('c-pit', 'Pit stop data starts in 1994.<br>Pick a range that includes 1994 or later.');
