@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Data Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="data.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f6f4;
+    --surface-1: #ffffff;
+    --surface-2: #f0f0ed;
+    --border: #e4e4e0;
+    --grid: #ececea;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --accent: #ec4647;
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+    --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #111111;
+      --surface-1: #191919;
+      --surface-2: #232323;
+      --border: #2c2c2c;
+      --grid: #262626;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --accent: #eb6263;
+      --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+      --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--surface-1); border-bottom: 1px solid var(--border);
+  }
+  .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 28px;
+         max-width: 1376px; margin: 0 auto; }
+  .bar + .bar { padding-top: 0; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+  header h1 span { color: var(--accent); }
+  .sub { color: var(--text-secondary); font-size: 13px; }
+  .spacer { flex: 1; }
+
+  .tabs { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+  .tabs button { border: 0; background: transparent; padding: 6px 16px; border-radius: 8px;
+                 font-weight: 600; color: var(--text-secondary); }
+  .tabs button[aria-selected="true"] { background: var(--surface-1); color: var(--text-primary);
+                 box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+  select, button, input {
+    font: inherit; color: var(--text-primary); background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px;
+  }
+  button, select { cursor: pointer; }
+  button:hover, select:hover { border-color: var(--text-secondary); }
+  .group { display: flex; align-items: center; gap: 6px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  .chip[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+  .divider { width: 1px; align-self: stretch; background: var(--border); margin: 0 4px; }
+
+  main { max-width: 1376px; margin: 0 auto; padding: 22px 28px 60px; }
+  .range-title { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; }
+  .range-title h2 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; min-width: 0;
+  }
+  .card h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+  .card .note { color: var(--text-secondary); font-size: 12px; margin: 0 0 12px; }
+  .card-head { display: flex; align-items: start; gap: 12px; }
+  .card-head > div { flex: 1; }
+  .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; }
+  .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
+  @media (max-width: 1000px) { .grid > * { grid-column: span 12 !important; } }
+  .kpi .label { color: var(--text-secondary); font-size: 12px; }
+  .kpi .value { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; margin-top: 4px;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi .detail { color: var(--text-secondary); font-size: 12px; margin-top: 2px;
+                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chart { position: relative; height: 320px; }
+  .chart.tall { height: 400px; }
+  .empty { display: grid; place-items: center; height: 100%; color: var(--text-secondary); font-size: 13px; text-align: center; }
+  .table-wrap { max-height: 460px; overflow: auto; }
+  .table-wrap.short { max-height: 320px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--surface-1); color: var(--text-secondary);
+       font-weight: 600; font-size: 12px; cursor: pointer; user-select: none; }
+  th.num, td.num { text-align: right; }
+  tbody tr:hover { background: var(--grid); }
+  .muted { color: var(--text-secondary); }
+  a.link { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--text-secondary); }
+  a.link:hover { color: var(--series-1); border-bottom-color: currentColor; }
+  .focus-group input { width: 210px; }
+  .focus-group.active input { border-color: var(--series-1); box-shadow: 0 0 0 1px var(--series-1); }
+  .focus-group button[hidden] { display: none; }
+  .empty-card { text-align: center; padding: 48px 18px; }
+  .empty-card p { color: var(--text-secondary); margin: 0 0 14px; }
+  footer { color: var(--text-secondary); font-size: 12px; margin-top: 32px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1><span>F1</span> Data Dashboard</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-view="drivers" aria-selected="true">Drivers</button>
+      <button role="tab" data-view="teams" aria-selected="false">Teams</button>
+    </div>
+    <div class="group focus-group" id="focus-group">
+      <label class="sub" for="focus">Focus</label>
+      <input id="focus" list="focus-list" type="search" autocomplete="off">
+      <datalist id="focus-list"></datalist>
+      <button id="focus-clear" title="Back to the overview" hidden>✕ Clear</button>
+      <button id="career" title="Set the range to this driver's or team's whole career" hidden>Career span</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="sub" id="coverage"></div>
+  </div>
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+    <div class="divider"></div>
+    <div class="group">
+      <label class="sub" for="season">Season</label>
+      <select id="season"></select>
+    </div>
+    <div class="group">
+      <label class="sub" for="decade">Decade</label>
+      <select id="decade"></select>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <button id="prev" title="Shift range earlier">‹</button>
+      <label class="sub" for="from">From</label>
+      <select id="from"></select>
+      <label class="sub" for="to">to</label>
+      <select id="to"></select>
+      <button id="next" title="Shift range later">›</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="range-title"><h2 id="range-title"></h2><span class="sub" id="range-sub"></span></div>
+  <div id="view"></div>
+  <footer>Source: CSV files in <code>data/</code>. Rebuild <code>data.js</code> with <code>python dashboard/build_data.py</code> after the CSVs change.
+    Team names are grouped by chassis maker (engine suffix stripped, e.g. “McLaren Honda” → McLaren). Points systems changed over the decades, so compare points within similar eras.</footer>
+</main>
+
+<script>
+(() => {
+  if (!window.F1) {
+    document.querySelector('main').innerHTML =
+      '<p>data.js not found. Run <code>python dashboard/build_data.py</code> first.</p>';
+    return;
+  }
+
+  // ================= data =================
+  const R = F1.races.map(r => ({ year: r[0], gp: r[1], date: r[2], winner: r[3], code: r[4], car: r[5], laps: r[6], time: r[7] }));
+  const DS = F1.dstand.map(r => ({ year: r[0], pos: r[1], driver: r[2], nat: r[3], car: r[4], pts: r[5] || 0, code: r[6] }));
+  const CS = F1.cstand.map(r => ({ year: r[0], pos: r[1], team: r[2], pts: r[3] || 0 }));
+  const RES = F1.results.map(r => ({ year: r[0], gp: r[1], date: r[2], driver: r[3], car: r[4], pts: r[5] || 0, pos: r[6] }));
+  const PIT = F1.pit.map(p => ({ year: p[0], gp: p[1], driver: p[2], car: p[3], t: p[4] }));
+
+  const ALIAS = [
+    ['Red Bull', 'Red Bull'], ['RBR', 'Red Bull'], ['Scuderia Toro Rosso', 'Toro Rosso'], ['Toro Rosso', 'Toro Rosso'],
+    ['STR', 'Toro Rosso'], ['AlphaTauri', 'AlphaTauri'], ['Alpha Tauri', 'AlphaTauri'], ['Mclaren', 'McLaren'],
+    ['Mercedes-Benz', 'Mercedes'], ['Simca-Gordini', 'Gordini'], ['Force India', 'Force India'],
+    ['Racing Point', 'Racing Point'], ['Aston Martin', 'Aston Martin'], ['Alfa Romeo', 'Alfa Romeo'],
+    ['Super Aguri', 'Super Aguri'], ['Leyton House', 'Leyton House'], ['Kurtis Kraft', 'Kurtis Kraft'],
+    ['Frank Williams', 'Frank Williams'], ['Thin Wall', 'Thin Wall'], ['Iso Marlboro', 'Iso Marlboro'],
+    ['Euro Brun', 'Euro Brun'], ['Frazer Nash', 'Frazer Nash'],
+  ];
+  const teamCache = new Map();
+  const teamOf = car => {
+    if (teamCache.has(car)) return teamCache.get(car);
+    let t = null;
+    for (const [prefix, name] of ALIAS) if (car === prefix || car.startsWith(prefix + ' ') || car.startsWith(prefix + '-')) { t = name; break; }
+    if (!t) t = car.trim().split(' ')[0] || car;
+    teamCache.set(car, t);
+    return t;
+  };
+  // The CSVs spell some drivers differently (accents, hyphens, case, "Zhou Guanyu" vs "Guanyu Zhou").
+  // Match on a loose key and display the standings spelling.
+  const driverKey = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z]+/g, ' ').trim().split(' ').sort().join(' ');
+  const canonical = new Map();
+  for (const d of DS) if (!canonical.has(driverKey(d.driver))) canonical.set(driverKey(d.driver), d.driver);
+  const canon = n => canonical.get(driverKey(n)) || n;
+  for (const d of DS) d.driver = canon(d.driver);
+  for (const r of RES) { r.driver = canon(r.driver); r.team = teamOf(r.car); }
+  for (const r of R) r.team = teamOf(r.car);
+  for (const c of CS) c.teamN = teamOf(c.team);
+  for (const p of PIT) { p.team = teamOf(p.car); p.driver = canon(p.driver); }
+
+  // In the 1950s a driver could take over a teammate's car and win in it; the per-driver results
+  // then show their own car's DNF/shared result. Credit the win from the race summaries.
+  {
+    const rowOf = new Map(RES.map(r => [`${r.year}|${r.gp}|${r.driver}`, r]));
+    for (const race of R) {
+      race.winner = canon(race.winner);
+      const r = rowOf.get(`${race.year}|${race.gp}|${race.winner}`);
+      if (r && r.pos !== '1') { r.pos = '1'; r.car = race.car; r.team = teamOf(race.car); }
+    }
+  }
+
+  // Lookups for the focus views
+  const byRaceTeam = new Map();   // "year|gp|team" → result rows (teammates)
+  const span = { drivers: new Map(), teams: new Map() };   // name → [first year, last year]
+  for (const r of RES) {
+    const k = `${r.year}|${r.gp}|${r.team}`;
+    if (!byRaceTeam.has(k)) byRaceTeam.set(k, []);
+    byRaceTeam.get(k).push(r);
+    for (const [map, name] of [[span.drivers, r.driver], [span.teams, r.team]]) {
+      const s = map.get(name);
+      if (!s) map.set(name, [r.year, r.year]); else { if (r.year < s[0]) s[0] = r.year; if (r.year > s[1]) s[1] = r.year; }
+    }
+  }
+  const names = {
+    drivers: [...span.drivers.keys()].sort((a, b) => a.localeCompare(b)),
+    teams: [...span.teams.keys()].sort((a, b) => a.localeCompare(b)),
+  };
+  const raceOrder = new Map();   // "year|gp" → date, for sorting
+  for (const r of R) raceOrder.set(r.year + '|' + r.gp, r.date);
+
+  const years = [...new Set(R.map(r => r.year))].sort((a, b) => a - b);
+  const FIRST = years[0], LAST = years[years.length - 1];
+  document.getElementById('coverage').textContent = `${FIRST}–${LAST} · ${R.length.toLocaleString()} races`;
+
+  const isNum = p => /^\d+$/.test(p);
+  const fmt = n => (Math.round(n * 10) / 10).toLocaleString();
+  const pct = (a, b) => b ? Math.round((a / b) * 1000) / 10 : null;
+  const median = arr => {
+    if (!arr.length) return null;
+    const v = [...arr].sort((a, b) => a - b), n = v.length;
+    return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+  };
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mode = map => { let best = null, n = -1; for (const [k, v] of map) if (v > n) { best = k; n = v; } return best; };
+  const inc = (map, k, by = 1) => map.set(k, (map.get(k) || 0) + by);
+
+  // ================= state =================
+  // focus is kept per view, so switching tabs and back keeps what you were looking at
+  const state = { view: 'drivers', from: LAST, to: LAST, focus: { drivers: null, teams: null } };
+  const readHash = () => {
+    const m = location.hash.match(/^#(drivers|teams)(?:\/(\d{4})(?:-(\d{4}))?)?(?:\/(.+))?$/);
+    if (!m) return;
+    state.view = m[1];
+    if (m[2]) {
+      const a = clampY(+m[2]), b = clampY(+(m[3] || m[2]));
+      state.from = Math.min(a, b); state.to = Math.max(a, b);
+    }
+    const f = m[4] ? decodeURIComponent(m[4]) : null;
+    state.focus[state.view] = f && span[state.view].has(f) ? f : null;
+  };
+  const clampY = y => Math.max(FIRST, Math.min(LAST, y));
+  const writeHash = () => {
+    const r = state.from === state.to ? `${state.from}` : `${state.from}-${state.to}`;
+    const f = state.focus[state.view];
+    history.replaceState(null, '', `#${state.view}/${r}${f ? '/' + encodeURIComponent(f) : ''}`);
+  };
+  const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const link = (view, name) => `<a href="#" class="link" data-fv="${view}" data-fn="${esc(name)}">${esc(name)}</a>`;
+  function setFocus(view, name) {
+    state.view = view; state.focus[view] = name;
+    render(); scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-fv]'); if (!a) return;
+    e.preventDefault(); setFocus(a.dataset.fv, a.dataset.fn);
+  });
+
+  // ================= controls =================
+  const $ = id => document.getElementById(id);
+  const yearOpts = (sel) => sel.innerHTML = [...years].reverse().map(y => `<option>${y}</option>`).join('');
+  yearOpts($('from')); yearOpts($('to'));
+  $('season').innerHTML = `<option value="">—</option>` + [...years].reverse().map(y => `<option>${y}</option>`).join('');
+  const decades = [...new Set(years.map(y => Math.floor(y / 10) * 10))].reverse();
+  $('decade').innerHTML = `<option value="">—</option>` + decades.map(d => `<option value="${d}">${d}s</option>`).join('');
+
+  const PRESETS = [
+    ['Latest season', () => [LAST, LAST]],
+    ['Last 3', () => [LAST - 2, LAST]],
+    ['Last 5', () => [LAST - 4, LAST]],
+    ['Last 10', () => [LAST - 9, LAST]],
+    ['Last 20', () => [LAST - 19, LAST]],
+    ['All time', () => [FIRST, LAST]],
+  ];
+  $('chips').innerHTML = PRESETS.map(([label], i) => `<button class="chip" data-i="${i}">${label}</button>`).join('');
+  $('chips').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const [a, z] = PRESETS[+b.dataset.i][1](); setRange(a, z);
+  };
+  $('season').onchange = e => { if (e.target.value) setRange(+e.target.value, +e.target.value); };
+  $('decade').onchange = e => { if (e.target.value) { const d = +e.target.value; setRange(d, d + 9); } };
+  $('from').onchange = () => setRange(+$('from').value, Math.max(+$('from').value, state.to));
+  $('to').onchange = () => setRange(Math.min(state.from, +$('to').value), +$('to').value);
+  const shift = dir => {
+    const len = state.to - state.from + 1;
+    let a = state.from + dir * len, z = state.to + dir * len;
+    if (a < FIRST) { a = FIRST; z = FIRST + len - 1; }
+    if (z > LAST) { z = LAST; a = LAST - len + 1; }
+    setRange(a, z);
+  };
+  $('prev').onclick = () => shift(-1);
+  $('next').onclick = () => shift(1);
+  document.querySelector('.tabs').onclick = e => {
+    const b = e.target.closest('button[data-view]'); if (!b) return;
+    state.view = b.dataset.view; render();
+  };
+
+  function setRange(a, z) { state.from = clampY(a); state.to = clampY(z); render(); }
+
+  // ---- focus picker ----
+  const pickFocus = () => {
+    const v = fold($('focus').value.trim());
+    if (!v) { if (state.focus[state.view]) { state.focus[state.view] = null; render(); } return; }
+    const list = names[state.view];
+    const hit = list.find(n => fold(n) === v)
+      || (() => { const c = list.filter(n => fold(n).includes(v)); return c.length === 1 ? c[0] : null; })();
+    if (hit) { state.focus[state.view] = hit; render(); }
+  };
+  $('focus').addEventListener('change', pickFocus);
+  $('focus').addEventListener('keydown', e => { if (e.key === 'Enter') pickFocus(); if (e.key === 'Escape') { $('focus').value = ''; pickFocus(); } });
+  $('focus-clear').onclick = () => { state.focus[state.view] = null; render(); };
+  $('career').onclick = () => {
+    const s = span[state.view].get(state.focus[state.view]); if (s) setRange(s[0], s[1]);
+  };
+  let listFor = null;
+
+  function syncControls() {
+    $('from').value = state.from; $('to').value = state.to;
+    $('season').value = state.from === state.to ? String(state.from) : '';
+    const dec = state.from % 10 === 0 && state.to === Math.min(state.from + 9, LAST) ? String(state.from) : '';
+    $('decade').value = dec;
+    document.querySelectorAll('.chip').forEach(b => {
+      const [a, z] = PRESETS[+b.dataset.i][1]();
+      b.setAttribute('aria-pressed', String(clampY(a) === state.from && z === state.to));
+    });
+    document.querySelectorAll('.tabs button').forEach(b =>
+      b.setAttribute('aria-selected', String(b.dataset.view === state.view)));
+    $('prev').disabled = state.from === FIRST; $('next').disabled = state.to === LAST;
+
+    const f = state.focus[state.view];
+    if (listFor !== state.view) {
+      $('focus-list').innerHTML = names[state.view].map(n => `<option value="${esc(n)}">`).join('');
+      listFor = state.view;
+    }
+    $('focus').value = f || '';
+    $('focus').placeholder = state.view === 'drivers' ? 'Pick a driver…' : 'Pick a team…';
+    $('focus-group').classList.toggle('active', !!f);
+    $('focus-clear').hidden = !f; $('career').hidden = !f;
+    if (f) { const s = span[state.view].get(f); $('career').title = `Show ${s[0]}–${s[1]}`; }
+  }
+
+  // ================= charts =================
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  let T;
+  const theme = () => ({
+    text: css('--text-primary'), muted: css('--text-secondary'), grid: css('--grid'), surface: css('--surface-1'),
+    series: [1, 2, 3, 4, 5, 6, 7, 8].map(i => css('--series-' + i)),
+  });
+  const charts = {};
+  const destroyAll = () => { for (const k in charts) { charts[k].destroy(); delete charts[k]; } };
+  const make = (id, config) => {
+    const el = $(id); if (!el) return;
+    if (!window.Chart) { el.parentElement.innerHTML = '<div class="empty">Charts need an internet connection (Chart.js loads from a CDN).</div>'; return; }
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart(el, config);
+  };
+  const empty = (id, msg) => { const el = $(id); if (el) el.parentElement.innerHTML = `<div class="empty">${msg}</div>`; };
+  const baseOpts = (extra = {}) => ({
+    responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+    plugins: {
+      legend: { display: false, position: 'top', align: 'start',
+                labels: { color: T.text, boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle' } },
+      tooltip: { backgroundColor: T.surface, titleColor: T.text, bodyColor: T.text, footerColor: T.muted, footerFont: { weight: 'normal' }, borderColor: T.grid,
+                 borderWidth: 1, padding: 10, usePointStyle: true, boxPadding: 4 },
+    },
+    scales: {
+      x: { grid: { color: T.grid, drawTicks: false }, border: { display: false }, ticks: { color: T.muted, padding: 6 } },
+      y: { grid: { color: T.grid, drawTicks: false }, border: { display: false }, ticks: { color: T.muted, padding: 6 } },
+    },
+    ...extra,
+  });
+  // Clicking a bar focuses that driver/team (when onPick is given).
+  const pickable = onPick => !onPick ? {} : {
+    onClick: (e, els, chart) => { if (els.length) onPick(chart.data.labels[els[0].index]); },
+    onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+  };
+  const hbar = (id, rows, color, valFmt, emptyMsg = 'No data in this range', onPick = null) => {
+    if (!rows.length) return empty(id, emptyMsg);
+    make(id, {
+      type: 'bar',
+      data: { labels: rows.map(r => r[0]), datasets: [{ data: rows.map(r => r[1]), backgroundColor: color,
+               borderRadius: 4, borderSkipped: 'start', barPercentage: 0.8, categoryPercentage: 0.9, maxBarThickness: 22 }] },
+      options: (() => {
+        const o = baseOpts({ indexAxis: 'y', ...pickable(onPick) });
+        o.scales.y.grid.display = false; o.scales.y.ticks.color = T.text; o.scales.y.ticks.autoSkip = false;
+        o.scales.x.ticks.precision = 0;
+        o.plugins.tooltip.callbacks = { label: c => ' ' + valFmt(c.parsed.x, rows[c.dataIndex]) };
+        if (onPick) o.plugins.tooltip.callbacks.footer = () => 'Click to focus';
+        return o;
+      })(),
+    });
+  };
+  const multiLine = (id, labels, series, unit) => {
+    if (!series.length) return empty(id, 'No data in this range');
+    make(id, {
+      type: 'line',
+      data: { labels, datasets: series.map((s, i) => ({
+        label: s.label, data: s.data, borderColor: T.series[i], backgroundColor: T.series[i],
+        borderWidth: 2, pointRadius: labels.length <= 12 ? 3 : 0, pointHoverRadius: 5, cubicInterpolationMode: 'monotone', spanGaps: false })) },
+      options: (() => {
+        const o = baseOpts({ interaction: { mode: 'index', intersect: false } });
+        o.plugins.legend.display = series.length > 1;
+        o.scales.x.ticks.maxRotation = 45; o.scales.x.ticks.autoSkip = true;
+        o.scales.y.beginAtZero = true;
+        o.plugins.tooltip.itemSort = (a, b) => (b.parsed.y ?? -1) - (a.parsed.y ?? -1);
+        o.plugins.tooltip.callbacks = { label: c => c.parsed.y == null ? null : ` ${c.dataset.label}: ${fmt(c.parsed.y)} ${unit}` };
+        return o;
+      })(),
+    });
+  };
+
+  // Progress chart: one season → cumulative points race by race; up to 15 seasons → points per season;
+  // longer → wins per season (points systems changed too much across eras to compare).
+  const LONG = 15;
+  const isLong = () => state.to - state.from + 1 > LONG;
+  function progressChart(id, keyOf, top, seasonPts) {
+    const single = state.from === state.to;
+    if (isLong()) {
+      const ys = years.filter(y => y >= state.from && y <= state.to);
+      const wins = new Map(), raced = new Set();
+      for (const r of RES) if (r.year >= state.from && r.year <= state.to) {
+        raced.add(keyOf(r) + '|' + r.year);
+        if (r.pos === '1') inc(wins, keyOf(r) + '|' + r.year);
+      }
+      // Seasons the driver/team didn't take part in stay blank rather than 0.
+      multiLine(id, ys, top.map(name => ({ label: name,
+        data: ys.map(y => raced.has(name + '|' + y) ? (wins.get(name + '|' + y) || 0) : null) })), 'wins');
+    } else if (single) {
+      const races = R.filter(r => r.year === state.from).sort((a, b) => a.date.localeCompare(b.date));
+      const order = races.map(r => r.gp);
+      const res = RES.filter(r => r.year === state.from);
+      const series = top.map(name => {
+        const byGp = new Map();
+        for (const r of res) if (keyOf(r) === name) inc(byGp, r.gp, r.pts);
+        let sum = 0;
+        return { label: name, data: order.map(gp => (sum += byGp.get(gp) || 0)) };
+      });
+      multiLine(id, order, series, 'pts');
+    } else {
+      const ys = years.filter(y => y >= state.from && y <= state.to);
+      multiLine(id, ys, top.map(name => ({ label: name, data: ys.map(y => seasonPts(name, y)) })), 'pts');
+    }
+  }
+
+  // ================= tables =================
+  function renderTable(el, cols, rows, { sortKey = null, dir = -1, filter = '' } = {}) {
+    let sortIdx = cols.findIndex(c => c.key === sortKey);
+    const draw = () => {
+      const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      const q = fold(filter.trim());
+      let data = q ? rows.filter(r => cols.some(c => c.search && fold(r[c.key]).includes(q))) : rows;
+      if (sortIdx >= 0) {
+        const c = cols[sortIdx], get = c.sort || (r => r[c.key]);
+        data = [...data].sort((a, b) => {
+          const va = get(a), vb = get(b);
+          if (va == null && vb == null) return 0; if (va == null) return 1; if (vb == null) return -1;
+          return (va > vb ? 1 : va < vb ? -1 : 0) * dir;
+        });
+      }
+      el.innerHTML = `<thead><tr>${cols.map((c, i) =>
+        `<th class="${c.num ? 'num' : ''}" data-i="${i}">${c.title}${i === sortIdx ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+        <tbody>${data.map(r => `<tr>${cols.map(c =>
+          `<td class="${c.num ? 'num' : ''}">${c.fmt ? c.fmt(r) : esc(r[c.key] ?? '')}</td>`).join('')}</tr>`).join('')
+        || `<tr><td colspan="${cols.length}" class="muted">No rows</td></tr>`}</tbody>`;
+      el.querySelectorAll('th').forEach(th => th.onclick = () => {
+        const i = +th.dataset.i; dir = i === sortIdx ? -dir : (cols[i].num ? -1 : 1); sortIdx = i; draw();
+      });
+    };
+    draw();
+    return { setFilter: f => { filter = f; draw(); } };
+  }
+  const numOr = (v, f = x => x) => v == null ? '<span class="muted">–</span>' : f(v);
+
+  // ================= aggregation =================
+  function aggregate(keyOf, inRange) {
+    const res = RES.filter(r => inRange(r.year));
+    const m = new Map();
+    for (const r of res) {
+      const k = keyOf(r);
+      let a = m.get(k);
+      if (!a) m.set(k, a = { name: k, starts: 0, wins: 0, podiums: 0, finishes: 0, posSum: 0, pts: 0,
+                             seasons: new Set(), cars: new Map(), drivers: new Set(), titles: 0, best: null });
+      a.starts++; a.pts += r.pts; a.seasons.add(r.year); inc(a.cars, r.team); a.drivers.add(r.driver);
+      if (isNum(r.pos)) {
+        const p = +r.pos; a.finishes++; a.posSum += p;
+        if (p <= 3) a.podiums++;
+        if (p === 1) a.wins++;
+      }
+    }
+    return m;
+  }
+  const topBy = (m, f, n) => [...m.values()].filter(a => f(a) > 0).sort((a, b) => f(b) - f(a)).slice(0, n);
+  // Leader for a KPI tile; ties are joined ("Lewis Hamilton & Michael Schumacher").
+  const leader = (m, f) => {
+    const best = topBy(m, f, 1)[0]; if (!best) return null;
+    const tied = [...m.values()].filter(a => f(a) === f(best)).map(a => a.name).sort();
+    const short = tied.length > 1 ? tied.map(n => n.split(' ').slice(-1)[0]) : tied;
+    return { ...best, label: tied.length > 3 ? `${tied.length}-way tie` : short.join(' & '), tied: tied.length };
+  };
+
+  function kpi(label, value, detail) {
+    return `<div class="card kpi span-3"><div class="label">${label}</div>
+      <div class="value" title="${esc(value)}">${esc(value)}</div><div class="detail" title="${esc(detail)}">${esc(detail)}</div></div>`;
+  }
+  function card(span, title, note, body, extraHead = '') {
+    return `<div class="card span-${span}"><div class="card-head"><div><h3>${title}</h3><p class="note">${note}</p></div>${extraHead}</div>${body}</div>`;
+  }
+  const chartBox = (id, tall) => `<div class="chart${tall ? ' tall' : ''}"><canvas id="${id}"></canvas></div>`;
+
+  // ================= Drivers view =================
+  function renderDrivers(inRange, single, nRaces) {
+    const m = aggregate(r => r.driver, inRange);
+    const ds = DS.filter(d => inRange(d.year));
+    const official = new Map(), nat = new Map();
+    for (const d of ds) {
+      const a = m.get(d.driver);
+      inc(official, d.driver, d.pts); nat.set(d.driver, d.nat);
+      if (!a) continue;
+      if (d.pos === '1') a.titles++;
+      if (isNum(d.pos) && (a.best == null || +d.pos < a.best)) a.best = +d.pos;
+    }
+    for (const a of m.values()) {
+      a.points = official.has(a.name) ? official.get(a.name) : a.pts;
+      a.nat = nat.get(a.name) || '';
+      a.team = mode(a.cars) || '';
+      a.avgFinish = a.finishes ? a.posSum / a.finishes : null;
+      a.finishRate = pct(a.finishes, a.starts);
+    }
+    const all = [...m.values()];
+    const byWins = topBy(m, a => a.wins, 12);
+    const winL = leader(m, a => a.wins);
+    const byPts = topBy(m, a => a.points, 1)[0];
+    const byTitles = leader(m, a => a.titles);
+    const winners = all.filter(a => a.wins > 0).length;
+
+    // Top 5 for the progress chart: final standings for one season, total points otherwise
+    let top;
+    if (single) top = ds.filter(d => isNum(d.pos)).sort((a, b) => +a.pos - +b.pos).slice(0, 5).map(d => d.driver);
+    else if (isLong()) top = topBy(m, a => a.wins, 5).map(a => a.name);
+    else top = topBy(m, a => a.points, 5).map(a => a.name);
+    const ptsBy = new Map(ds.map(d => [d.driver + '|' + d.year, d.pts]));
+
+    const minStarts = Math.max(3, Math.min(50, Math.ceil(nRaces * 0.25)));
+    const avgFin = all.filter(a => a.finishes >= minStarts).sort((a, b) => a.avgFinish - b.avgFinish).slice(0, 12);
+
+    const champsRows = single
+      ? ds.filter(d => isNum(d.pos)).sort((a, b) => +a.pos - +b.pos).slice(0, 10)
+      : DS.filter(d => inRange(d.year) && d.pos === '1').sort((a, b) => b.year - a.year);
+
+    $('view').innerHTML = `<div class="grid">
+      ${kpi('Races in range', nRaces, `${state.to - state.from + 1} season${single ? '' : 's'} · ${all.length} drivers`)}
+      ${single
+        ? kpi("Drivers' champion", byTitles ? byTitles.name : '–', byTitles ? `${fmt(byTitles.points)} pts · ${byTitles.team}` : '')
+        : kpi('Most titles', byTitles ? byTitles.label : '–', byTitles ? `${byTitles.titles} championship${byTitles.titles > 1 ? 's' : ''}${byTitles.tied > 1 ? ' each' : ''}` : '')}
+      ${kpi('Most wins', winL ? winL.label : '–', winL ? `${winL.wins} wins${winL.tied > 1 ? ' each' : ''} · ${winners} different winners` : '')}
+      ${kpi('Most points', byPts ? byPts.name : '–', byPts ? `${fmt(byPts.points)} pts` : '')}
+
+      ${card(8, single ? 'Championship battle' : isLong() ? 'Wins per season' : 'Points per season',
+          single ? 'Cumulative points after each race · top 5 in the final standings'
+                 : isLong() ? `Race wins each season · top 5 drivers by wins (over ${LONG} seasons, points systems differ too much to compare)`
+                 : 'Championship points each season · top 5 drivers by total points in this range',
+          chartBox('c-progress', true))}
+      ${card(4, 'Wins', 'Race victories · top 12', chartBox('c-wins', true))}
+
+      ${card(4, 'Podiums', 'Top-3 finishes · top 12', chartBox('c-podiums', true))}
+      ${card(4, 'Average finishing position', `Classified finishes only · at least ${minStarts} finishes · lower is better`, chartBox('c-avgfin', true))}
+      ${card(4, single ? 'Final standings' : 'Champions', single ? 'Top 10 in the drivers’ championship' : 'Drivers’ champion of each season',
+          '<div class="table-wrap" style="max-height:400px"><table id="t-champs"></table></div>')}
+
+      ${card(12, 'All drivers', 'Every driver who started a race in this range · click a name to focus on it, a header to sort',
+          '<div class="table-wrap"><table id="t-all"></table></div>',
+          '<input id="q" type="search" placeholder="Search driver, team, nationality…" style="width:260px">')}
+    </div>`;
+
+    progressChart('c-progress', r => r.driver, top, (name, y) => ptsBy.get(name + '|' + y) ?? null);
+    const pickD = n => setFocus('drivers', n);
+    hbar('c-wins', byWins.map(a => [a.name, a.wins]), T.series[0], v => `${v} wins`, undefined, pickD);
+    hbar('c-podiums', topBy(m, a => a.podiums, 12).map(a => [a.name, a.podiums]), T.series[2], v => `${v} podiums`, undefined, pickD);
+    hbar('c-avgfin', avgFin.map(a => [a.name, Math.round(a.avgFinish * 10) / 10, a]), T.series[6],
+         (v, row) => `avg P${v} over ${row[2].finishes} finishes`, 'Not enough finishes in this range', pickD);
+
+    renderTable($('t-champs'), single ? [
+      { title: 'Pos', key: 'pos', num: true },
+      { title: 'Driver', key: 'driver', fmt: r => link('drivers', r.driver) },
+      { title: 'Car', key: 'car', fmt: r => `<span class="muted">${esc(r.car)}</span>` },
+      { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
+    ] : [
+      { title: 'Year', key: 'year', num: true },
+      { title: 'Driver', key: 'driver', fmt: r => link('drivers', r.driver) },
+      { title: 'Car', key: 'car', fmt: r => `<span class="muted">${esc(r.car)}</span>` },
+      { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
+    ], champsRows);
+
+    const t = renderTable($('t-all'), [
+      { title: 'Driver', key: 'name', search: true, fmt: r => link('drivers', r.name) },
+      { title: 'Nat', key: 'nat', search: true, fmt: r => `<span class="muted">${esc(r.nat)}</span>` },
+      { title: 'Main team', key: 'team', search: true, fmt: r => r.team ? link('teams', r.team) : '' },
+      { title: 'Seasons', key: 'nSeasons', num: true, sort: r => r.seasons.size, fmt: r => r.seasons.size },
+      { title: 'Starts', key: 'starts', num: true },
+      { title: 'Wins', key: 'wins', num: true },
+      { title: 'Podiums', key: 'podiums', num: true },
+      { title: 'Points', key: 'points', num: true, fmt: r => fmt(r.points) },
+      { title: 'Titles', key: 'titles', num: true },
+      { title: 'Best champ. pos', key: 'best', num: true, fmt: r => numOr(r.best, v => 'P' + v) },
+      { title: 'Avg finish', key: 'avgFinish', num: true, fmt: r => numOr(r.avgFinish, v => 'P' + v.toFixed(1)) },
+      { title: 'Finish rate', key: 'finishRate', num: true, fmt: r => numOr(r.finishRate, v => v + '%') },
+    ], all, { sortKey: 'points' });
+    $('q').oninput = e => t.setFilter(e.target.value);
+  }
+
+  // ================= Teams view =================
+  function renderTeams(inRange, single, nRaces) {
+    const m = aggregate(r => r.team, inRange);
+    const cs = CS.filter(c => inRange(c.year));
+    for (const c of cs) {
+      const a = m.get(c.teamN); if (!a) continue;
+      if (c.pos === '1') a.titles++;
+      if (isNum(c.pos) && (a.best == null || +c.pos < a.best)) a.best = +c.pos;
+    }
+    const pitBy = new Map();
+    for (const p of PIT) if (inRange(p.year)) { if (!pitBy.has(p.team)) pitBy.set(p.team, []); pitBy.get(p.team).push(p.t); }
+    for (const a of m.values()) {
+      const stops = pitBy.get(a.name) || [];
+      a.pitMedian = stops.length >= 10 ? median(stops) : null;
+      a.pitStops = stops.length;
+      a.finishRate = pct(a.finishes, a.starts);
+      a.nDrivers = a.drivers.size;
+      a.nSeasons = a.seasons.size;
+    }
+    const all = [...m.values()];
+    const byWins = topBy(m, a => a.wins, 12);
+    const winL = leader(m, a => a.wins);
+    const byPts = topBy(m, a => a.pts, 1)[0];
+    const byTitles = leader(m, a => a.titles);
+    const winners = all.filter(a => a.wins > 0).length;
+    const hasCS = state.to >= 1958;
+
+    let top;
+    if (single && cs.length) top = cs.filter(c => isNum(c.pos)).sort((a, b) => +a.pos - +b.pos).map(c => c.teamN);
+    else if (isLong()) top = topBy(m, a => a.wins, 5).map(a => a.name);
+    else top = topBy(m, a => a.pts, 8).map(a => a.name);
+    top = [...new Set(top)].slice(0, 5);
+    const ptsBy = new Map();
+    for (const r of RES) if (inRange(r.year)) inc(ptsBy, r.team + '|' + r.year, r.pts);
+
+    const pitRows = all.filter(a => a.pitMedian != null).sort((a, b) => a.pitMedian - b.pitMedian).slice(0, 12);
+    const anyPit = [...pitBy.values()].some(v => v.length);
+
+    const champsRows = single
+      ? cs.filter(c => isNum(c.pos)).sort((a, b) => +a.pos - +b.pos)
+      : CS.filter(c => inRange(c.year) && c.pos === '1').sort((a, b) => b.year - a.year);
+
+    $('view').innerHTML = `<div class="grid">
+      ${kpi('Races in range', nRaces, `${state.to - state.from + 1} season${single ? '' : 's'} · ${all.length} teams`)}
+      ${single
+        ? kpi("Constructors' champion", byTitles ? byTitles.name : '–',
+              byTitles ? (() => { const c = cs.find(c => c.pos === '1'); return c ? `${fmt(c.pts)} pts · ${c.team}` : ''; })() : 'Not awarded before 1958')
+        : kpi("Most constructors' titles", byTitles ? byTitles.label : '–', byTitles ? `${byTitles.titles} title${byTitles.titles > 1 ? 's' : ''}${byTitles.tied > 1 ? ' each' : ''}` : 'Not awarded before 1958')}
+      ${kpi('Most wins', winL ? winL.label : '–', winL ? `${winL.wins} wins${winL.tied > 1 ? ' each' : ''} · ${winners} different winning teams` : '')}
+      ${kpi('Most points', byPts ? byPts.name : '–', byPts ? `${fmt(byPts.pts)} pts scored by its drivers` : '')}
+
+      ${card(8, single ? 'Points race' : isLong() ? 'Wins per season' : 'Points per season',
+          single ? 'Cumulative points scored by each team’s drivers after each race · top 5'
+                 : isLong() ? `Race wins each season · top 5 teams by wins (over ${LONG} seasons, points systems differ too much to compare)`
+                 : 'Points scored by each team’s drivers per season · top 5 teams by total points in this range',
+          chartBox('c-progress', true))}
+      ${card(4, 'Wins', 'Race victories · top 12', chartBox('c-wins', true))}
+
+      ${card(4, 'Podiums', 'Top-3 finishes by any of the team’s cars · top 12', chartBox('c-podiums', true))}
+      ${card(4, 'Median pit-lane time', 'Seconds from pit entry to exit · teams with 10+ stops · lower is better', chartBox('c-pit', true))}
+      ${card(4, single ? 'Constructors’ standings' : 'Constructors’ champions',
+          single ? 'Final classification' : 'Champion of each season (awarded from 1958)',
+          '<div class="table-wrap" style="max-height:400px"><table id="t-champs"></table></div>')}
+
+      ${card(12, 'All teams', 'Every team that started a race in this range · click a name to focus on it, a header to sort',
+          '<div class="table-wrap"><table id="t-all"></table></div>',
+          '<input id="q" type="search" placeholder="Search team…" style="width:220px">')}
+    </div>`;
+
+    progressChart('c-progress', r => r.team, top, (name, y) => ptsBy.has(name + '|' + y) ? ptsBy.get(name + '|' + y) : null);
+    const pickT = n => setFocus('teams', n);
+    hbar('c-wins', byWins.map(a => [a.name, a.wins]), T.series[1], v => `${v} wins`, undefined, pickT);
+    hbar('c-podiums', topBy(m, a => a.podiums, 12).map(a => [a.name, a.podiums]), T.series[2], v => `${v} podiums`, undefined, pickT);
+    if (!anyPit) empty('c-pit', 'Pit stop data starts in 1994.<br>Pick a range that includes 1994 or later.');
+    else if (!pitRows.length) empty('c-pit', 'Not enough pit stops in this range');
+    else make('c-pit', {
+      // Dot plot, not bars: differences are tenths of a second, so the axis must not start at zero.
+      type: 'line',
+      data: { labels: pitRows.map(a => a.name), datasets: [{
+        data: pitRows.map(a => Math.round(a.pitMedian * 100) / 100), showLine: false,
+        pointRadius: 6, pointHoverRadius: 8, backgroundColor: T.series[3], borderColor: T.surface, borderWidth: 2 }] },
+      options: (() => {
+        const o = baseOpts({ indexAxis: 'y', ...pickable(pickT) });
+        o.scales.y.grid.display = false; o.scales.y.ticks.color = T.text; o.scales.y.ticks.autoSkip = false;
+        o.scales.y.offset = true;
+        o.scales.x.ticks.callback = v => v.toFixed(1) + ' s';
+        o.scales.x.grace = '10%';
+        o.plugins.tooltip.callbacks = { label: c => ` ${c.parsed.x.toFixed(2)} s median · ${pitRows[c.dataIndex].pitStops} stops` };
+        return o;
+      })(),
+    });
+
+    if (!hasCS) $('t-champs').outerHTML = '<div class="empty" style="height:200px">The constructors’ championship started in 1958.</div>';
+    else renderTable($('t-champs'), single ? [
+      { title: 'Pos', key: 'pos', num: true },
+      { title: 'Team', key: 'team', fmt: r => `<a href="#" class="link" data-fv="teams" data-fn="${esc(r.teamN)}">${esc(r.team)}</a>` },
+      { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
+    ] : [
+      { title: 'Year', key: 'year', num: true },
+      { title: 'Team', key: 'team', fmt: r => `<a href="#" class="link" data-fv="teams" data-fn="${esc(r.teamN)}">${esc(r.team)}</a>` },
+      { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
+    ], champsRows);
+
+    const t = renderTable($('t-all'), [
+      { title: 'Team', key: 'name', search: true, fmt: r => link('teams', r.name) },
+      { title: 'Seasons', key: 'nSeasons', num: true },
+      { title: 'Car starts', key: 'starts', num: true },
+      { title: 'Drivers', key: 'nDrivers', num: true },
+      { title: 'Wins', key: 'wins', num: true },
+      { title: 'Podiums', key: 'podiums', num: true },
+      { title: 'Points', key: 'pts', num: true, fmt: r => fmt(r.pts) },
+      { title: 'Titles', key: 'titles', num: true },
+      { title: 'Best champ. pos', key: 'best', num: true, fmt: r => numOr(r.best, v => 'P' + v) },
+      { title: 'Finish rate', key: 'finishRate', num: true, fmt: r => numOr(r.finishRate, v => v + '%') },
+      { title: 'Median pit', key: 'pitMedian', num: true, fmt: r => numOr(r.pitMedian, v => v.toFixed(2) + ' s') },
+    ], all, { sortKey: 'pts' });
+    $('q').oninput = e => t.setFilter(e.target.value);
+  }
+
+  // ================= focus helpers =================
+  const posLabel = p => isNum(p) ? 'P' + p : (p || '–');
+  const rangeLabel = () => state.from === state.to ? `${state.from}` : `${state.from}–${state.to}`;
+  const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+
+  // Finishing position over time: P1 at the top, gaps where there is no classified result.
+  function posLine(id, labels, data, color, tip, emptyMsg) {
+    if (!data.some(v => v != null)) return empty(id, emptyMsg);
+    make(id, {
+      type: 'line',
+      data: { labels, datasets: [{ data, borderColor: color, backgroundColor: color, borderWidth: 2,
+               pointRadius: labels.length <= 40 ? 4 : 2, pointHoverRadius: 6, tension: 0, spanGaps: false, clip: 8 }] },
+      options: (() => {
+        const o = baseOpts({ interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 8 } } });
+        o.scales.y.reverse = true; o.scales.y.min = 1;
+        o.scales.y.ticks.precision = 0;
+        o.scales.y.ticks.callback = v => Number.isInteger(v) ? 'P' + v : '';
+        o.scales.x.ticks.maxRotation = 45; o.scales.x.ticks.autoSkip = true;
+        o.plugins.tooltip.callbacks = { label: c => tip(c.dataIndex) };
+        return o;
+      })(),
+    });
+  }
+  function vbars(id, labels, sets, unit, emptyMsg = 'No data in this range') {
+    if (!labels.length) return empty(id, emptyMsg);
+    make(id, {
+      type: 'bar',
+      data: { labels, datasets: sets.map(s => ({ label: s.label, data: s.data, backgroundColor: s.color,
+               borderRadius: 4, borderSkipped: 'start', maxBarThickness: 26,
+               borderColor: T.surface, borderWidth: { left: 1, right: 1 } })) },
+      options: (() => {
+        const o = baseOpts({ interaction: { mode: 'index', intersect: false } });
+        o.plugins.legend.display = sets.length > 1;
+        o.scales.x.grid.display = false; o.scales.x.ticks.maxRotation = 45; o.scales.x.ticks.autoSkip = true;
+        o.scales.y.beginAtZero = true; o.scales.y.ticks.precision = 0;
+        o.plugins.tooltip.callbacks = { label: c => ` ${sets.length > 1 ? c.dataset.label + ': ' : ''}${fmt(c.parsed.y)} ${unit}` };
+        return o;
+      })(),
+    });
+  }
+  function breakdownChart(id, rows) {
+    let w = 0, pod = 0, pts = 0, fin = 0, nc = 0;
+    for (const r of rows) {
+      if (!isNum(r.pos)) { nc++; continue; }
+      const p = +r.pos;
+      if (p === 1) w++; else if (p <= 3) pod++; else if (r.pts > 0) pts++; else fin++;
+    }
+    const total = rows.length;
+    hbar(id, [['Win', w], ['2nd – 3rd', pod], ['Points, 4th or lower', pts], ['Finished, no points', fin], ['Not classified', nc]],
+         T.series[0], v => `${v} of ${total} starts (${pct(v, total)}%)`);
+  }
+  function pitChart(id, stops, single) {
+    if (!stops.length) return empty(id, state.to < 1994 ? 'Pit stop data starts in 1994.' : 'No pit stops recorded in this range.');
+    const groups = new Map();
+    for (const p of stops) {
+      const k = single ? p.gp : p.year;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(p.t);
+    }
+    let keys = [...groups.keys()];
+    keys = single ? keys.sort((a, b) => (raceOrder.get(state.from + '|' + a) || '').localeCompare(raceOrder.get(state.from + '|' + b) || ''))
+                  : keys.sort((a, b) => a - b);
+    const med = keys.map(k => Math.round(median(groups.get(k)) * 100) / 100);
+    make(id, {
+      type: 'line',
+      data: { labels: keys, datasets: [{ data: med, borderColor: T.series[3], backgroundColor: T.series[3],
+               borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, tension: 0 }] },
+      options: (() => {
+        const o = baseOpts({ interaction: { mode: 'index', intersect: false } });
+        o.scales.y.ticks.callback = v => v + ' s'; o.scales.y.grace = '5%';
+        o.scales.x.ticks.maxRotation = 45; o.scales.x.ticks.autoSkip = true;
+        o.plugins.tooltip.callbacks = { label: c => ` ${c.parsed.y.toFixed(2)} s median · ${groups.get(keys[c.dataIndex]).length} stops` };
+        return o;
+      })(),
+    });
+  }
+  function focusEmpty(view, name) {
+    const s = span[view].get(name);
+    $('view').innerHTML = `<div class="card empty-card">
+      <p>${esc(name)} didn't start a race in ${rangeLabel()}. ${view === 'drivers' ? 'Their' : 'The team’s'} races span ${s[0]}–${s[1]}.</p>
+      <button id="go-career">Show ${s[0]}–${s[1]}</button></div>`;
+    $('go-career').onclick = () => setRange(s[0], s[1]);
+  }
+  const yearsBetween = set => { const a = Math.min(...set), z = Math.max(...set); return years.filter(y => y >= a && y <= z); };
+
+  // ================= Driver focus =================
+  function renderDriverFocus(name, inRange, single) {
+    const res = RES.filter(r => r.driver === name && inRange(r.year)).sort((a, b) => a.date.localeCompare(b.date));
+    if (!res.length) return focusEmpty('drivers', name);
+    const ds = DS.filter(d => d.driver === name && inRange(d.year));
+    const seasons = new Set(res.map(r => r.year));
+    const wins = res.filter(r => r.pos === '1').length;
+    const podiums = res.filter(r => isNum(r.pos) && +r.pos <= 3).length;
+    const points = ds.length ? sum(ds, d => d.pts) : sum(res, r => r.pts);
+    const titles = ds.filter(d => d.pos === '1').length;
+    const bestArr = ds.filter(d => isNum(d.pos)).map(d => +d.pos);
+    const best = bestArr.length ? Math.min(...bestArr) : null;
+    const teams = new Map(); for (const r of res) inc(teams, r.team);
+    const teamNames = [...teams.entries()].sort((a, b) => b[1] - a[1]).map(t => t[0]);
+    const mateRows = r => (byRaceTeam.get(`${r.year}|${r.gp}|${r.team}`) || []).filter(x => x.driver !== name);
+
+    // Teammate head-to-head: who finished ahead when both were in the same team in the same race
+    const h2h = new Map();
+    for (const r of res) for (const m of mateRows(r)) {
+      let t = h2h.get(m.driver); if (!t) h2h.set(m.driver, t = { name: m.driver, races: 0, ahead: 0, behind: 0 });
+      t.races++;
+      const a = isNum(r.pos) ? +r.pos : Infinity, b = isNum(m.pos) ? +m.pos : Infinity;
+      if (a < b) t.ahead++; else if (b < a) t.behind++;
+    }
+    const d0 = ds[0];
+
+    $('view').innerHTML = `<div class="grid">
+      ${kpi('Races', res.length, `${seasons.size} season${seasons.size > 1 ? 's' : ''} · ${teamNames.join(', ')}`)}
+      ${kpi('Wins', wins, `${pct(wins, res.length)}% of starts`)}
+      ${kpi('Podiums', podiums, `${pct(podiums, res.length)}% of starts · ${fmt(points)} pts`)}
+      ${single
+        ? kpi('Championship', d0 && isNum(d0.pos) ? 'P' + d0.pos : '–', d0 ? `${fmt(d0.pts)} pts` : '')
+        : kpi('Championships', titles, best ? `Best finish: P${best}` : 'Not classified')}
+
+      ${card(8, single ? 'Race by race' : 'Championship position by season',
+          single ? 'Finishing position in each race · gaps are races without a classified finish (DNF, DSQ…)'
+                 : 'Final position in the drivers’ championship · gaps are seasons without a classification',
+          chartBox('f-main', true))}
+      ${card(4, 'Results breakdown', 'How each start ended', chartBox('f-breakdown', true))}
+
+      ${card(4, single ? 'Points per race' : 'Wins and podiums per season', single ? 'Points scored in each race' : 'Race wins and top-3 finishes', chartBox('f-perseason'))}
+      ${card(4, 'Teammate head-to-head', 'Races finished ahead of / behind a teammate in the same team',
+          '<div class="table-wrap short"><table id="f-mates"></table></div>')}
+      ${card(4, 'Pit-lane time', `Median seconds from pit entry to exit, ${single ? 'per race' : 'per season'}`, chartBox('f-pit'))}
+
+      ${card(12, 'Race results', `Every start in ${rangeLabel()} · click a team or teammate to focus on it`,
+          '<div class="table-wrap"><table id="f-results"></table></div>')}
+    </div>`;
+
+    if (single) {
+      posLine('f-main', res.map(r => r.gp), res.map(r => isNum(r.pos) ? +r.pos : null), T.series[0],
+        i => [` ${posLabel(res[i].pos)} · ${fmt(res[i].pts)} pts`, ` ${res[i].car}`], 'No classified finishes');
+      vbars('f-perseason', res.map(r => r.gp), [{ label: 'Points', data: res.map(r => r.pts), color: T.series[0] }], 'pts');
+    } else {
+      const ys = yearsBetween(seasons);
+      const byYear = new Map(ds.map(d => [d.year, d]));
+      posLine('f-main', ys, ys.map(y => { const d = byYear.get(y); return d && isNum(d.pos) ? +d.pos : null; }), T.series[0],
+        i => { const d = byYear.get(ys[i]); return d ? [` ${posLabel(d.pos)} · ${fmt(d.pts)} pts`, ` ${d.car}`] : ' Did not race'; },
+        'Not classified in any championship in this range');
+      const w = new Map(), p = new Map();
+      for (const r of res) if (isNum(r.pos)) { if (+r.pos === 1) inc(w, r.year); if (+r.pos <= 3) inc(p, r.year); }
+      vbars('f-perseason', ys, [
+        { label: 'Wins', data: ys.map(y => w.get(y) || 0), color: T.series[0] },
+        { label: 'Podiums', data: ys.map(y => p.get(y) || 0), color: T.series[2] },
+      ], '');
+    }
+    breakdownChart('f-breakdown', res);
+    pitChart('f-pit', PIT.filter(p => p.driver === name && inRange(p.year)), single);
+
+    renderTable($('f-mates'), [
+      { title: 'Teammate', key: 'name', fmt: r => link('drivers', r.name) },
+      { title: 'Races', key: 'races', num: true },
+      { title: 'Ahead', key: 'ahead', num: true },
+      { title: 'Behind', key: 'behind', num: true },
+    ], [...h2h.values()], { sortKey: 'races' });
+
+    renderTable($('f-results'), [
+      { title: 'Date', key: 'date' },
+      { title: 'Grand Prix', key: 'gp' },
+      { title: 'Team', key: 'team', fmt: r => link('teams', r.team) + ` <span class="muted">${esc(r.car)}</span>` },
+      { title: 'Result', key: 'pos', num: true, sort: r => isNum(r.pos) ? +r.pos : 999, fmt: r => posLabel(r.pos) },
+      { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
+      { title: 'Teammate(s)', key: 'mates', fmt: r => mateRows(r).map(m => `${link('drivers', m.driver)} <span class="muted">${posLabel(m.pos)}</span>`).join(', ') },
+    ], res, { sortKey: 'date', dir: -1 });
+  }
+
+  // ================= Team focus =================
+  function renderTeamFocus(name, inRange, single) {
+    const res = RES.filter(r => r.team === name && inRange(r.year));
+    if (!res.length) return focusEmpty('teams', name);
+    // group the team's cars by race
+    const raceMap = new Map();
+    for (const r of res) {
+      const k = r.year + '|' + r.gp;
+      if (!raceMap.has(k)) raceMap.set(k, { year: r.year, gp: r.gp, date: r.date, rows: [] });
+      raceMap.get(k).rows.push(r);
+    }
+    const races = [...raceMap.values()].sort((a, b) => a.date.localeCompare(b.date));
+    for (const x of races) {
+      x.rows.sort((a, b) => (isNum(a.pos) ? +a.pos : 999) - (isNum(b.pos) ? +b.pos : 999));
+      const cl = x.rows.filter(r => isNum(r.pos)).map(r => +r.pos);
+      x.best = cl.length ? Math.min(...cl) : null;
+      x.pts = sum(x.rows, r => r.pts);
+      x.oneTwo = cl.includes(1) && cl.includes(2);
+    }
+    const seasons = new Set(res.map(r => r.year));
+    const drivers = new Map();
+    for (const r of res) {
+      let d = drivers.get(r.driver);
+      if (!d) drivers.set(r.driver, d = { name: r.driver, starts: 0, wins: 0, podiums: 0, pts: 0, years: new Set() });
+      d.starts++; d.pts += r.pts; d.years.add(r.year);
+      if (isNum(r.pos)) { if (+r.pos === 1) d.wins++; if (+r.pos <= 3) d.podiums++; }
+    }
+    const wins = races.filter(x => x.best === 1).length;
+    const oneTwos = races.filter(x => x.oneTwo).length;
+    const podiums = res.filter(r => isNum(r.pos) && +r.pos <= 3).length;
+    const points = sum(res, r => r.pts);
+    // a normalized team can have two entries in a season (e.g. two engine suppliers): keep its best
+    const csBest = new Map();
+    for (const c of CS) if (c.teamN === name && inRange(c.year) && isNum(c.pos)) {
+      const cur = csBest.get(c.year); if (!cur || +c.pos < +cur.pos) csBest.set(c.year, c);
+    }
+    const titles = [...csBest.values()].filter(c => c.pos === '1').length;
+    const drvTitles = DS.filter(d => inRange(d.year) && d.pos === '1' && teamOf(d.car) === name).length;
+    const bestCS = csBest.size ? Math.min(...[...csBest.values()].map(c => +c.pos)) : null;
+
+    $('view').innerHTML = `<div class="grid">
+      ${kpi('Races', races.length, `${seasons.size} season${seasons.size > 1 ? 's' : ''} · ${drivers.size} drivers · ${res.length} car starts`)}
+      ${kpi('Wins', wins, `${pct(wins, races.length)}% of races · ${oneTwos} one-two finish${oneTwos === 1 ? '' : 'es'}`)}
+      ${kpi('Podiums', podiums, `${fmt(points)} pts scored by its drivers`)}
+      ${single
+        ? kpi("Constructors' championship", bestCS ? 'P' + bestCS : '–',
+              csBest.get(state.from) ? `${fmt(csBest.get(state.from).pts)} pts${drvTitles ? ' · won drivers’ title' : ''}` : (state.from < 1958 ? 'Not awarded before 1958' : 'Not classified'))
+        : kpi("Constructors' titles", titles, `${drvTitles} drivers’ title${drvTitles === 1 ? '' : 's'}${bestCS ? ` · best P${bestCS}` : ''}`)}
+
+      ${card(8, single ? 'Race by race' : 'Constructors’ championship position by season',
+          single ? 'Best finishing position of the team’s cars in each race · gaps are races with no classified car'
+                 : 'Final position in the constructors’ championship (awarded from 1958)',
+          chartBox('f-main', true))}
+      ${card(4, 'Results breakdown', 'How each car start ended', chartBox('f-breakdown', true))}
+
+      ${card(4, single ? 'Points per race' : 'Wins and podiums per season',
+          single ? 'Points scored by the team’s drivers in each race' : 'Race wins and top-3 finishes by any of its cars', chartBox('f-perseason'))}
+      ${card(4, 'Drivers', 'Everyone who drove for the team in this range · click to focus',
+          '<div class="table-wrap short"><table id="f-drivers"></table></div>')}
+      ${card(4, 'Pit-lane time', `Median seconds from pit entry to exit, ${single ? 'per race' : 'per season'}`, chartBox('f-pit'))}
+
+      ${card(12, 'Race results', `Every race the team entered in ${rangeLabel()}`,
+          '<div class="table-wrap"><table id="f-results"></table></div>')}
+    </div>`;
+
+    if (single) {
+      posLine('f-main', races.map(x => x.gp), races.map(x => x.best), T.series[1],
+        i => races[i].rows.map(r => ` ${r.driver}: ${posLabel(r.pos)}${r.pts ? ` (${fmt(r.pts)} pts)` : ''}`), 'No classified finishes');
+      vbars('f-perseason', races.map(x => x.gp), [{ label: 'Points', data: races.map(x => x.pts), color: T.series[1] }], 'pts');
+    } else {
+      const ys = yearsBetween(seasons);
+      posLine('f-main', ys, ys.map(y => csBest.has(y) ? +csBest.get(y).pos : null), T.series[1],
+        i => { const c = csBest.get(ys[i]); return c ? [` ${posLabel(c.pos)} · ${fmt(c.pts)} pts`, ` ${c.team}`] : ' Not classified'; },
+        'No constructors’ championship results in this range (awarded from 1958).');
+      const w = new Map(), p = new Map();
+      for (const x of races) if (x.best === 1) inc(w, x.year);
+      for (const r of res) if (isNum(r.pos) && +r.pos <= 3) inc(p, r.year);
+      vbars('f-perseason', ys, [
+        { label: 'Wins', data: ys.map(y => w.get(y) || 0), color: T.series[1] },
+        { label: 'Podiums', data: ys.map(y => p.get(y) || 0), color: T.series[2] },
+      ], '');
+    }
+    breakdownChart('f-breakdown', res);
+    pitChart('f-pit', PIT.filter(p => p.team === name && inRange(p.year)), single);
+
+    renderTable($('f-drivers'), [
+      { title: 'Driver', key: 'name', fmt: r => link('drivers', r.name) },
+      { title: 'Years', key: 'yrs', sort: r => Math.min(...r.years), fmt: r => {
+          const a = Math.min(...r.years), z = Math.max(...r.years); return `<span class="muted">${a === z ? a : a + '–' + z}</span>`; } },
+      { title: 'Starts', key: 'starts', num: true },
+      { title: 'Wins', key: 'wins', num: true },
+      { title: 'Pts', key: 'pts', num: true, fmt: r => fmt(r.pts) },
+    ], [...drivers.values()], { sortKey: 'starts' });
+
+    renderTable($('f-results'), [
+      { title: 'Date', key: 'date' },
+      { title: 'Grand Prix', key: 'gp' },
+      { title: 'Drivers', key: 'rows', fmt: x => x.rows.map(r => `${link('drivers', r.driver)} <span class="muted">${posLabel(r.pos)}</span>`).join(', ') },
+      { title: 'Best', key: 'best', num: true, fmt: x => x.best ? 'P' + x.best : '<span class="muted">–</span>' },
+      { title: 'Pts', key: 'pts', num: true, fmt: x => fmt(x.pts) },
+    ], races, { sortKey: 'date', dir: -1 });
+  }
+
+  // ================= render =================
+  function render() {
+    T = theme();
+    syncControls(); writeHash(); destroyAll();
+    const inRange = y => y >= state.from && y <= state.to;
+    const single = state.from === state.to;
+    const nRaces = R.filter(r => inRange(r.year)).length;
+    const f = state.focus[state.view];
+    const range = single ? `${state.from} season` : `${state.from}–${state.to}`;
+    if (f) {
+      $('range-title').textContent = f;
+      $('range-sub').textContent = `${state.view === 'drivers' ? 'Driver' : 'Team'} · ${range}`;
+      (state.view === 'drivers' ? renderDriverFocus : renderTeamFocus)(f, inRange, single);
+    } else {
+      $('range-title').textContent = range;
+      $('range-sub').textContent = state.view === 'drivers' ? 'All drivers' : 'All teams';
+      (state.view === 'drivers' ? renderDrivers : renderTeams)(inRange, single, nRaces);
+    }
+  }
+
+  readHash();
+  render();
+  addEventListener('hashchange', () => { readHash(); render(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+})();
+</script>
+</body>
+</html>
